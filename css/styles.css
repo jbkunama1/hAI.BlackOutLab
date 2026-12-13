@@ -328,6 +328,12 @@ body {
   border: 2px solid rgba(148, 163, 184, 0.8);
   font-size: 0.8rem;
   color: var(--text-muted);
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .progress-step.active {
@@ -335,12 +341,30 @@ body {
   border-color: #fbbf24;
   color: #111827;
   box-shadow: 0 0 0 6px var(--accent-soft);
+  transform: scale(1.08);
 }
 
 .progress-step.done {
   background: #22c55e;
   border-color: #4ade80;
   color: #022c22;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+  animation: progress-step-complete 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes progress-step-complete {
+  0% {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+  }
+  55% {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.25);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+  }
 }
 
 .progress-hint {
@@ -540,7 +564,8 @@ body {
     align-items: flex-start;
   }
 
-  .intro-layout {
+  .intro-layout,
+  .level-top-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -997,6 +1022,92 @@ body {
   color: var(--text-muted);
 }
 
+.scene-media-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.2), rgba(2, 6, 23, 0.96));
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.scene-media-wide {
+  aspect-ratio: 16 / 9;
+}
+
+.scene-media-4x3 {
+  aspect-ratio: 4 / 3;
+}
+
+.scene-media-diagram {
+  aspect-ratio: 5 / 3;
+  background: #0b1325;
+}
+
+.scene-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scene-media-fallback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  letter-spacing: 0.2rem;
+  color: var(--text-muted);
+}
+
+.scene-media-frame.is-error .scene-media-fallback {
+  display: flex;
+}
+
+.landing-hero-frame {
+  margin-bottom: 1.15rem;
+}
+
+.city-card .scene-media-frame {
+  border: 0;
+  border-radius: 0;
+}
+
+.outro-banner {
+  margin: 0 0 1.1rem;
+}
+
+.level-top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  margin-bottom: 0.9rem;
+}
+
+.level-top-text > p:first-child {
+  margin-top: 0;
+}
+
+.level-figure {
+  margin: 0;
+}
+
+.level-figcaption {
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.level-diagram-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 @media (max-width: 600px) {
   .app-header {
     padding: 0.75rem 0.9rem;
@@ -1050,7 +1161,8 @@ body {
   .btn:hover,
   .btn:active,
   .option-card:hover,
-  .landing-btn:hover {
+  .landing-btn:hover,
+  .progress-step.active {
     transform: none !important;
   }
 }
@@ -1102,6 +1214,7 @@ html.high-contrast .progress-step.done {
   background: #00ff88 !important;
   color: #000000 !important;
   border-color: #00ff88 !important;
+  box-shadow: none !important;
 }
 
 html.high-contrast .option-card.selected {
@@ -1133,7 +1246,8 @@ html.high-contrast .hint-item,
 html.high-contrast .explanation-box,
 html.high-contrast .challenge-box,
 html.high-contrast .info-banner,
-html.high-contrast .resume-banner {
+html.high-contrast .resume-banner,
+html.high-contrast .scene-media-frame {
   background: #000000 !important;
   color: #ffffff !important;
   border: 2px solid #ffe600 !important;

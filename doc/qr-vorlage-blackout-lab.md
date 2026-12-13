@@ -29,7 +29,7 @@ https://<DEIN-GITHUB-USERNAME>.github.io/trt.BlackoutLab/
 
 (Ersetze `<DEIN-GITHUB-USERNAME>` durch deinen GitHub-Benutzernamen.)
 
-Alternativ fÃ¼r selbst gehostete Instanzen:
+Alternativ für selbst gehostete Instanzen:
 
 ```text
 http://DEIN-SERVER:8080

@@ -70,6 +70,11 @@
         competency: "Auswirkungen eines Stromausfalls auf Alltagstechnik analysieren und netzunabhängige Alternativen begründen.",
         intro: "Klickt alle Dinge an, die auch bei einem großflächigen Stromausfall noch funktionieren können.",
         type: "multi-select",
+        media: {
+          diagram: "offgrid-devices",
+          alt: "Schematische Übersicht: Öffentliches Stromnetz unterbrochen gegenüber mechanischen, batterie- und solarbetriebenen Geräten",
+          caption: "Entscheidend beim Blackout: Braucht ein Gerät das öffentliche 230-V-Netz oder funktioniert es autark?"
+        },
         supportHelp: "Fragt euch bei jedem Gegenstand einzeln: Braucht er eine Steckdose, eine Pumpe im Wasserwerk oder ein Funknetz – oder arbeitet er rein mechanisch bzw. mit eigenem Akku/Solarfeld?",
         hints: [
           "Tipp 1 (grob): Achtet darauf, welche Geräte ohne Steckdose auskommen.",
@@ -113,6 +118,11 @@
         competency: "Elektrische Energie (Wh) und Betriebsdauer von Verbrauchern mithilfe von Überschlags- und Dreisatzrechnungen bestimmen.",
         intro: "Plant klug: Wie lange reicht eure Energie wirklich?",
         type: "text-quiz",
+        media: {
+          src: "../assets/images/scene_powerbank_charging_1797174427636.jpg",
+          alt: "Technische Isometrie-Grafik: Tragbare Powerbank verbunden mit Smartphone und WLAN-Router",
+          caption: "Energieplanung im Blackout: Powerbank (36 Wh), Smartphone (6 Wh/Ladung) & Router (12 Wh/h)"
+        },
         supportHelp: "Formelhilfe: Anzahl Ladungen = Powerbank-Energie (Wh) ÷ Energie pro Ladung (Wh). Laufzeit in Minuten = (Powerbank-Energie ÷ Leistung pro Stunde) × 60.",
         hints: [
           "Tipp 1 (grob): Teilt die gespeicherte Gesamtenergie der Powerbank jeweils durch den Bedarf eines Geräts.",
@@ -140,6 +150,11 @@
         successCodeHash: "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
         encryptedCode: "a268",
         supportOverride: {
+          media: {
+            src: "../assets/images/scene_powerbank_charging_1797174427636.jpg",
+            alt: "Technische Isometrie-Grafik: Tragbare Powerbank verbunden mit Smartphone und WLAN-Router",
+            caption: "Unterstützung: Kleine Powerbank (24 Wh), Smartphone (6 Wh/Ladung) & Router (12 Wh/h)"
+          },
           questionParts: [
             [{ text: "Leichtere Zahlen (Unterstützung): Eine kleine Powerbank hat eine Energie von " }, { strong: "24 Wh" }, { text: "." }],
             [
@@ -178,6 +193,11 @@
         competency: "Energieverbrauchsanteile im Haushalt vergleichen und Einsparpotenziale bei thermischen Prozessen erkennen.",
         intro: "Welcher Bereich schluckt im Alltag eines Haushalts am meisten Energie?",
         type: "single-choice",
+        media: {
+          diagram: "household-shares",
+          alt: "Querschnitt eines Wohnhauses mit den vier Bereichen Licht, Computer, Küche und Heizung/Warmwasser",
+          caption: "Vier Energiebereiche im Wohnhaus – welcher Anteil dominiert den Jahresverbrauch?"
+        },
         supportHelp: "Überlegt: Wasser und Luft um viele Grad zu erwärmen erfordert deutlich mehr Energie als LED-Lampen oder ein Laptop.",
         hints: [
           "Tipp 1 (grob): Denkt an Geräte und Systeme, die große Mengen Wärme erzeugen müssen.",
@@ -212,6 +232,11 @@
         competency: "Potenzielle Energie (Lageenergie) berechnen und die Energiedichte mechanischer Speicher mit Akkus vergleichen.",
         intro: "Wie viel Lageenergie steckt in einem 20-kg-Stein, der auf eine 180 m hohe Bergkuppe bzw. einen Turm getragen wurde (Ortsfaktor g = 10 N/kg)?",
         type: "single-choice",
+        media: {
+          src: "../assets/images/scene_potential_energy_1797174430236.jpg",
+          alt: "Physik-Diagramm: 20-kg-Steinblock neben einem 180 m hohen Turm mit Höhenpfeil und Flaschenzug",
+          caption: "Mechanischer Lageenergiespeicher: m = 20 kg · h = 180 m · g = 10 N/kg (1 Wh = 3 600 J)"
+        },
         supportHelp: "Zwischenschritt-Hilfe: E = m · g · h = 20 kg · 10 N/kg · 180 m = 36 000 Joule. Jetzt noch durch 3 600 teilen, um von Joule (J) auf Wattstunden (Wh) zu kommen!",
         hints: [
           "Tipp 1 (grob): Berechnet zuerst die Lageenergie in Joule mit Masse, Ortsfaktor und Höhe.",
@@ -246,6 +271,11 @@
         competency: "Reihen- und Parallelschaltung von Spannungsquellen fachgerecht unterscheiden und zielgerichtet einsetzen.",
         intro: "Ihr habt zwei identische Solarmodule mit je 3 V Nennspannung. Eure Notfall-Lampe benötigt genau 6 V zum Leuchten. Wie müsst ihr die beiden Module verbinden?",
         type: "single-choice",
+        media: {
+          src: "../assets/images/scene_solar_modules_1797174431833.jpg",
+          alt: "Isometrische Darstellung zweier identischer 3-V-Solarmodule neben einer 6-V-LED-Notfalllampe",
+          caption: "Zwei identische 3-V-PV-Module und eine 6-V-Notfalllampe"
+        },
         supportHelp: "Merksatz: Plus-an-Minus (hintereinander = Reihe) addiert die Spannungen (3 V + 3 V). Plus-an-Plus (nebeneinander = parallel) lässt die Spannung bei 3 V.",
         hints: [
           "Tipp 1 (grob): Ihr müsst die Einzelspannungen von 3 V auf 6 V erhöhen.",
@@ -278,6 +308,11 @@
         competency: "Muster systematisch erfassen, Fehler kontrollieren und digitale Information kompakt codieren.",
         intro: "Markiert alle 2er im Gitter – zusammen bilden die markierten Felder den vierstelligen Notruf-Code. Achtung: Jede Zelle ist klickbar!",
         type: "number-grid",
+        media: {
+          diagram: "grid-cipher",
+          alt: "Schematisches 4-Ziffern-Matrixfeld zur Entschlüsselung des vierstelligen Notruf-Codes",
+          caption: "Alle Ziffern '2' im 11×10-Raster markieren das vierstellige Punktmuster"
+        },
         supportHelp: "Geht Zeile für Zeile von links nach rechts durch. In Zeile 6 (der mittleren Trennzeile) befindet sich keine einzige 2!",
         hints: [
           "Tipp 1 (grob): Arbeitet strukturiert Zeile für Zeile, damit keine 2 übersehen wird.",
@@ -316,6 +351,11 @@
         competency: "Sichere Notstrom- und Informationsmaßnahmen für den Krisenfall bewerten und Gefahrenquellen erkennen.",
         intro: "Bonus-Haus: Wählt genau die 4 sicheren und sinnvollen Maßnahmen für Notstrom & Warnmeldungen im Haushalt aus.",
         type: "multi-select",
+        media: {
+          diagram: "emergency-radio",
+          alt: "Technische Grafik eines Kurbel-Notfallradios mit Funkwellen und Batteriesymbol",
+          caption: "72-Stunden-Krisenvorsorge: Sichere Kommunikation & Strom ohne Abgasgefahr"
+        },
         supportHelp: "Achtet auf Sicherheit: Verbrennungsmotoren (Benzin) gehören niemals in Innenräume, und ein normaler VoIP-Internetrouter läuft ohne Stromnetz nicht weiter.",
         hints: [
           "Tipp 1 (grob): Welche Geräte versorgen euch netzunabhängig mit Warnmeldungen und Licht, ohne Abgase im Raum zu erzeugen?",
@@ -353,6 +393,11 @@
         competency: "Energieeinheiten (Wh, kWh, J) sicher umrechnen und die Überbrückungszeit eines Hausspeichers kalkulieren.",
         intro: "Bonus-Haus: Rechnet die Energie eines Hausspeichers um und bestimmt die Laufzeit eines Notstrom-Kühlschranks.",
         type: "text-quiz",
+        media: {
+          diagram: "energy-units",
+          alt: "Schema zur Umrechnung von Kilowattstunden (1 kWh = 1 000 Wh) und Betriebszeit eines 150-W-Kühlschranks",
+          caption: "Umrechnung: 1 kWh = 1 000 Wh · Laufzeit (h) = Energie (Wh) ÷ Leistung (W)"
+        },
         supportHelp: "Formelhilfe: 1 kWh = 1 000 Wh. Laufzeit (in h) = Energie (Wh) ÷ Leistung (W).",
         hints: [
           "Tipp 1 (grob): Wandelt zuerst Kilowattstunden (kWh) in Wattstunden (Wh) um (Faktor 1 000).",
@@ -404,6 +449,11 @@
         competency: "Das Gleichgewicht von Erzeugung und Verbrauch bei 50 Hz Netzfrequenz sowie die Rolle von Großspeichern erläutern.",
         intro: "Bonus-Haus: Im europäischen Stromnetz muss die Frequenz stabil bei 50 Hz bleiben. An einem sonnigen Mittag wird viel mehr Solarstrom erzeugt als gerade verbraucht wird. Was stabilisiert das Netz?",
         type: "single-choice",
+        media: {
+          src: "../assets/images/scene_grid_storage_1797174429175.jpg",
+          alt: "Isometrische Netz-Grafik mit Solarhäusern, Windrad, Strommasten, Großbatterie und Pumpspeicherwerk",
+          caption: "50-Hz-Verbundnetz: Zusammenspiel aus Erzeugung, Übertragung und Großspeichern"
+        },
         supportHelp: "Überlegt: Wenn zu viel Strom im Netz ist, muss zusätzliche Energie entweder aufgenommen (gespeichert) oder die Erzeugung geregelt werden – nicht noch mehr Kohlekraftwerke hochfahren!",
         hints: [
           "Tipp 1 (grob): Das Stromnetz selbst speichert fast keine Energie – Erzeugung und Verbrauch müssen in jeder Sekunde gleich groß sein.",

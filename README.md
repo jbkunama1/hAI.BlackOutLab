@@ -27,33 +27,37 @@ Haushaltsverbrauch und Solartechnik – komplett im Browser, ohne Login und ohne
 
 | Feature | Details |
 |---|---|
-| 🏠 **6 interaktive Level** | Stromausfall · Energiebedarf · Speicher · Solar |
-| 🌐 **100 % clientseitig** | Reines HTML, CSS & JavaScript – ideal für Schulnetze |
-| 👨‍🏫 **Unterrichtsfreundlich** | Texte & Lösungen zentral in `js/game.js` anpassbar |
-| 🤝 **Kooperativ** | Bestens geeignet für Gruppenarbeit (3–6 SuS pro Gerät) |
-| 📱 **Responsive** | Läuft auf PCs, Tablets und großen Smartphones |
-| 🐳 **Docker-ready** | Einfaches Deployment via Docker & nginx |
+| 🏠 **6 Basis- + 3 Bonus-Level** | Stromausfall · Energiebedarf · Speicher · Solar · Notstrom · Netzstabilität |
+| 🎛 **Differenzierung (Sek I)** | Umschalter *Unterstützung / Standard / Herausforderung*, 3-stufige Tipps & Lernziele |
+| ♿ **Barrierefrei & mobil** | Tastatursteuerung, ARIA-Live-Hinweise, Schriftgröße (`A / A+ / A++`), Hochkontrast |
+| 🌐 **100 % clientseitig** | Reines HTML, CSS & JavaScript – läuft per Doppelklick (`file://`) & GitHub Pages |
+| 🔐 **Schutz gegen Spicken** | Lösungen per SHA-256-Hash (inkl. `file://`-Fallback) + Offline-Tool `tools/hash.html` |
+| 👨‍🏫 **Unterrichtsfreundlich** | Texte & Hashes zentral in `js/levels-de.js` / `js/levels-en.js` anpassbar |
+| 🤝 **Kooperativ** | Bestens geeignet für Gruppenarbeit (3–5 SuS pro Gerät), inkl. `doc/lehrerhandreichung.md` |
+| 🐳 **Docker-ready** | Einfaches Deployment via Docker & nginx (Header-Vorlage in `doc/nginx-security-headers.md`) |
 | 🔓 **Open Source** | MIT-lizenziert – frei für den Unterricht |
 
 ---
 
-## 🏘 Die 6 Level im Überblick
+## 🏘 Die Level im Überblick (6 Basis + 3 Bonus)
 
 ```
-🏠 Haus 1   🏠 Haus 2   🏠 Haus 3   🏠 Haus 4   🏠 Haus 5   🏠 Haus 6
-   🔌            📊           💧           🔋           ☀️           🏆
-Stromausfall  Verbrauch   Speicher-    Speicher-    Solar-      Finale
-Grundlagen    ermitteln   typen        kapazität    anlage      Aufgabe
+🏠 Haus 1–6 (Basis, ca. 45 min)                  🏠 Haus 7–9 (Optionaler Bonus)
+🔌 Blackout → 🔋 Powerbank → 🏠 Bedarf →         📻 Notfallradio → ⚡ Wh/kWh → 🌐 50-Hz-Netz
+🪨 20-kg-Stein → 💡 Solar → 🔐 Zahlencode
 ```
 
 | # | 🏠 Level | 🎯 Thema | 🧩 Rätseltyp |
 |---|----------|----------|--------------|
-| 1 | **Haus 1 – Blackout!** 🔌 | Stromausfall & Krisenvorsorge | Multi-Select |
-| 2 | **Haus 2 – Verbrauch** 📊 | Haushaltsenergiebedarf abschätzen | Zahlen-Quiz |
-| 3 | **Haus 3 – Speichertypen** 💧 | Chemische & Lage-Energiespeicher | Single-Choice |
-| 4 | **Haus 4 – Kapazität** 🔋 | Speicherkapazität berechnen | Text-Quiz |
-| 5 | **Haus 5 – Solar** ☀️ | PV-Module Reihen-/Parallelschaltung | Zahlen-Grid |
-| 6 | **Haus 6 – Finale** 🏆 | Alles zusammenführen | Kombiniert |
+| 1 | **Haus 1 – Was funktioniert noch?** 🔍 | Stromausfall & netzunabhängige Technik | Multi-Select |
+| 2 | **Haus 2 – Akku & Powerbank** 🔋 | Energie (36 Wh) & Laufzeit berechnen | Text-Quiz |
+| 3 | **Haus 3 – Bedarf im Haushalt** 🏠 | Wärme- vs. Stromverbrauch im Haushalt | Single-Choice |
+| 4 | **Haus 4 – Der 20-kg-Stein** 🪨 | Lageenergie ($180\text{ m}, g = 10\text{ N/kg}$) in Wh | Single-Choice |
+| 5 | **Haus 5 – Die Lampe muss leuchten** 💡 | Solarmodule: Reihen- vs. Parallelschaltung ($3\text{ V} \to 6\text{ V}$) | Single-Choice |
+| 6 | **Haus 6 – Der geheime Zahlencode** 🔐 | Deterministisches 11×10-Zahlenraster | Number-Grid |
+| 7 | **Haus 7 – Notstrom & Notfallradio** 📻 *(Bonus)* | Sichere 72-h-Vorsorge & CO-Gefahr | Multi-Select |
+| 8 | **Haus 8 – Energieeinheiten: Wh & kWh** ⚡ *(Bonus)* | Umrechnung kWh/Wh & Kühlschrank-Laufzeit | Text-Quiz |
+| 9 | **Haus 9 – Netzstabilität & Großspeicher** 🌐 *(Bonus)* | 50-Hz-Gleichgewicht & Lastausgleich | Single-Choice |
 
 ---
 
@@ -61,30 +65,47 @@ Grundlagen    ermitteln   typen        kapazität    anlage      Aufgabe
 
 ```text
 trt.BlackoutLab/
-├─ 📄 index.html          # 🏠 Start-Seite (Sprachauswahl: 🇩🇪/🇬🇧)
+├─ 📄 index.html                  # 🏠 Start-Seite (Sprachauswahl 🇩🇪/🇬🇧, Tools & Selbsttest)
 ├─ 📁 de/
-│  └─ index.html          # 🇩🇪 Einstieg ins Spiel (Deutsch)
+│  └─ index.html                  # 🇩🇪 Einstieg ins Spiel (Deutsch)
 ├─ 📁 en/
-│  ├─ index.html          # 🇬🇧 English version entry point
-│  └─ README.md           # English documentation
+│  ├─ index.html                  # 🇬🇧 English version entry point
+│  └─ README.md                   # English documentation
 ├─ 📁 css/
-│  └─ styles.css          # 🎨 Layout, Haus-Design & Animationen
+│  └─ styles.css                  # 🎨 Layout, Haus-Design, Hochkontrast & A11y-Styles
 ├─ 📁 js/
-│  ├─ game.js             # 🇩🇪 Spiel-Logik & Rätseldefinitionen
-│  └─ game-en.js          # 🇬🇧 English game logic & level definitions
+│  ├─ crypto-utils.js             # 🔐 SHA-256 (Web Crypto + Fallback) & Code-Schutz
+│  ├─ engine.js                   # ⚙️ Gemeinsame Spiel-Engine (A11y, Timer, Tipps, Storage)
+│  ├─ levels-de.js                # 🇩🇪 Deutsche Level-Daten, Hashes & Differenzierung
+│  ├─ levels-en.js                # 🇬🇧 Englische Level-Daten (synchron zu DE)
+│  ├─ game.js                     # 🇩🇪 Einstiegsskript Deutsch
+│  └─ game-en.js                  # 🇬🇧 Einstiegsskript Englisch
+├─ 📁 tools/
+│  ├─ hash.html                   # 🔐 Offline-Hash-Generator für Lehrkräfte (ohne Node)
+│  └─ hash.js
+├─ 📁 tests/
+│  ├─ index.html                  # 🧪 Client-Side-Selbsttest (DE/EN-Sync, Hashes, Grid)
+│  └─ tests.js
 ├─ 📁 assets/
-│  ├─ logo.png            # 🖼  Logo für Kopfzeile & README
-│  └─ icons/              # 🎨 Optionale Zusatzgrafiken
-├─ 📁 doc/
-│  ├─ einstiegsszenario…  # 👨‍🏫 Lehrerskript für den Einstieg
-│  ├─ einsatzprotokoll.md # 📝 Arbeitsblatt zum Ausdrucken
-│  ├─ qr-vorlage….md      # 🔗 QR-Code-Vorlage für die Klasse
-│  └─ reflexion….md       # 🤔 Leitfragen zur Auswertung
-├─ 🐳 Dockerfile          # Docker-Build für nginx
-├─ 🐳 docker-compose.yml  # Compose-Konfiguration (Portainer)
-├─ .github/workflows/     # 🚀 CI/CD (Docker-Image & GitHub Pages)
-└─ 📜 LICENSE             # MIT-Lizenz
+│  ├─ logo.png                    # 🖼  Logo für Kopfzeile & README
+│  └─ icons/                      # 🎨 Optionale Zusatzgrafiken
+├─ 📁 doc/                        # 👨‍🏫 Alle Unterrichts- & Technik-Materialien:
+│  ├─ lehrerhandreichung.md       # 📋 Lösungen, Rechenwege, Differenzierung & Bildungsplan BW
+│  ├─ einstiegsszenario-blackout-lab.md
+│  ├─ einsatzprotokoll.md         # 📝 Arbeitsblatt zum Ausdrucken (Häuser 1–6 + Bonus 7–9)
+│  ├─ qr-vorlage-blackout-lab.md  # 🔗 QR-Code-Vorlage für die Klasse
+│  ├─ reflexion-auswertung-blackout-lab.md
+│  ├─ storybook-prompt-blackout-lab.md
+│  └─ nginx-security-headers.md   # 🛡 Empfohlene nginx-Header (CSP, X-Content-Type-Options)
+├─ 📁 docs/
+│  └─ MEMORY.md                   # 🗂 Ursprüngliche Projektnotiz (unverändert beibehalten)
+├─ 🐳 Dockerfile                  # Docker-Build für nginx
+├─ 🐳 docker-compose.yml          # Compose-Konfiguration (Portainer)
+├─ .github/workflows/             # 🚀 CI/CD (Docker-Image & GitHub Pages)
+└─ 📜 LICENSE                     # MIT-Lizenz
 ```
+
+> **Hinweis zu `doc/` vs. `docs/`:** Alle aktiven Unterrichtsmaterialien und Dokumentationen liegen gebündelt in `doc/`. Der Ordner `docs/MEMORY.md` stammt aus dem Ursprungsrepo und wurde unverändert beibehalten.
 
 ---
 
@@ -192,29 +213,40 @@ docker-compose up -d
 
 ## 🧩 Rätsel anpassen
 
-Alle Level sind im Array `levels` in `js/game.js` definiert.
+Alle Level sind zentral in `js/levels-de.js` (und synchron in `js/levels-en.js`) definiert – die Spiel-Engine (`js/engine.js`) muss dafür nicht geändert werden.
 
-### 📝 Texte & Inhalte
+### 📝 Aufbau eines Level-Eintrags
 
 ```js
 {
-  title:        "🏠 Haus 1 – Blackout!",
-  intro:        "Einstiegstext / Szenario ...",
-  questionHtml: "<p>Frage als HTML ...</p>"
+  id:              1,
+  optional:        false, // true = Bonus-Haus (7–9)
+  title:           "Was funktioniert noch?",
+  competency:      "Lernziel nach Bildungsplan ...",
+  intro:           "Einstiegstext / Szenario ...",
+  supportHelp:     "Hilfekasten für Niveau 'Unterstützung'",
+  hints:           ["Tipp 1 (grob)", "Tipp 2 (konkret)", "Tipp 3 (Rechenweg)"],
+  explanation:     "Kurze fachliche Erklärung nach richtiger Lösung",
+  solutionHash:    "<SHA-256 der kanonischen Antwort>",
+  successCodeHash: "<SHA-256 des Haus-Codes>",
+  encryptedCode:   "<Hex-Wert aus tools/hash.html>"
 }
 ```
 
-### ✅ Lösungstypen
+### ✅ Lösungstypen & Workflow für Lehrkräfte
 
-| Typ | Beschreibung | Konfiguration |
+| Typ | Beschreibung | Kanonische Antwort für `tools/hash.html` |
 |---|---|---|
-| `multi-select` | Mehrere richtige Antworten | Flag `works: true/false` in den Optionen |
-| `single-choice` | Genau eine richtige Antwort | `correct: true` bei der richtigen Option |
-| `text-quiz` | Freitext / Zahleneingabe | Objekt `solution` mit den Zahl-/Textantworten |
-| `number-grid` | Zahlenraster-Rätsel | Funktion `generateGrid()` und `successCode` |
+| `multi-select` | Mehrere richtige Optionen | Sortierte Option-IDs mit `\|` (z. B. `bike\|crank`) |
+| `single-choice` | Genau eine richtige Option | Option-ID direkt (z. B. `heat`, `series`) |
+| `text-quiz` | Strukturierte Text-/Zahlenfelder (`questionParts`) | Normalisierte Werte mit `\|` (z. B. `6\|180`) |
+| `number-grid` | Zahlenraster (`generateGrid()`) | Sortierte Koordinaten `zeile,spalte` mit `\|` |
 
-> 👉 **Tipp:** Wenn du ein vorhandenes analoges Stationenlernen nachbauen willst,
-> passe einfach die Texte & `successCode` pro Level an.
+1. Öffne [`tools/hash.html`](tools/hash.html) lokal im Browser (kein Node/Server nötig), gib Lösung und gewünschten Haus-Code ein und kopiere den erzeugten JS-Block in `js/levels-de.js` und `js/levels-en.js`.
+2. Öffne danach [`tests/index.html`](tests/index.html), um alle Hashes, Code-Entschlüsselungen und die DE/EN-Synchronität sofort zu prüfen.
+3. Hinweise zur Musterlösung stehen in [`doc/lehrerhandreichung.md`](doc/lehrerhandreichung.md).
+
+> 👉 **Sicherheitshinweis:** Die clientseitigen SHA-256-Hashes verhindern beiläufiges Spicken im Quelltext, bieten bei kleinen Antwortmengen aber keinen Schutz gegen gezieltes Durchprobieren per Entwicklerkonsole.
 
 ---
 
@@ -282,33 +314,37 @@ in the browser, no login, no backend.
 
 | Feature | Details |
 |---|---|
-| 🏠 **6 interactive levels** | Blackout · Energy demand · Storage · Solar |
-| 🌐 **100% client-side** | Plain HTML, CSS & JavaScript – perfect for school networks |
-| 👨‍🏫 **Teacher-friendly** | Texts & solutions live in `js/game.js` – easy to edit |
-| 🤝 **Cooperative** | Works best in small groups (3–6 students per device) |
-| 📱 **Responsive** | Runs on desktops, tablets and larger phones |
-| 🐳 **Docker-ready** | One-command deployment via Docker & nginx |
+| 🏠 **6 core + 3 bonus levels** | Blackout · Powerbank · Household Demand · Storage · Solar · Backup · Grid |
+| 🎛 **Differentiation** | *Support / Standard / Challenge* switcher, 3-step progressive hints & learning goals |
+| ♿ **Accessible & mobile-ready** | Keyboard arrow navigation, ARIA live regions, font sizing (`A / A+ / A++`), high contrast |
+| 🌐 **100% client-side** | Plain HTML, CSS & JavaScript – works via double-click (`file://`) & GitHub Pages |
+| 🔐 **Anti-peek hashing** | Answers stored as SHA-256 hashes (with `file://` fallback) + offline `tools/hash.html` |
+| 👨‍🏫 **Teacher-friendly** | Texts & hashes live in `js/levels-en.js` / `js/levels-de.js` |
+| 🤝 **Cooperative** | Works best in groups (3–5 students per device), with `doc/lehrerhandreichung.md` |
+| 🐳 **Docker-ready** | One-command deployment via Docker & nginx (see `doc/nginx-security-headers.md`) |
 | 🔓 **Open Source** | MIT-licensed – free for educational use |
 
 ---
 
-## 🏘 The 6 Levels
+## 🏘 The Levels (6 Core + 3 Bonus)
 
 ```
-🏠 House 1  🏠 House 2  🏠 House 3  🏠 House 4  🏠 House 5  🏠 House 6
-    🔌           📊           💧           🔋           ☀️           🏆
- Blackout!   Energy      Storage      Storage      Solar       Final
-  Basics     Demand       Types      Capacity     System    Challenge
+🏠 Houses 1–6 (Core, ~45 min)                    🏠 Houses 7–9 (Optional Bonus)
+🔌 Blackout → 🔋 Powerbank → 🏠 Demand →         📻 Emergency Radio → ⚡ Wh/kWh → 🌐 50 Hz Grid
+🪨 20 kg Stone → 💡 Solar → 🔐 Number Grid
 ```
 
 | # | 🏠 Level | 🎯 Topic | 🧩 Puzzle Type |
 |---|----------|----------|----------------|
-| 1 | **House 1 – Blackout!** 🔌 | Power outages & emergency preparedness | Multi-Select |
-| 2 | **House 2 – Energy Demand** 📊 | Estimating household energy consumption | Number Quiz |
-| 3 | **House 3 – Storage Types** 💧 | Chemical & potential energy storage | Single-Choice |
-| 4 | **House 4 – Capacity** 🔋 | Calculating storage capacity | Text Quiz |
-| 5 | **House 5 – Solar** ☀️ | PV module series/parallel circuits | Number Grid |
-| 6 | **House 6 – Final** 🏆 | Bringing it all together | Combined |
+| 1 | **House 1 – What still works?** 🔍 | Power outages & grid-independent gear | Multi-Select |
+| 2 | **House 2 – Battery & Powerbank** 🔋 | Stored energy (36 Wh) & device runtime | Text Quiz |
+| 3 | **House 3 – Household Energy Demand** 🏠 | Heating vs. electricity shares | Single-Choice |
+| 4 | **House 4 – The 20 kg Stone** 🪨 | Potential energy ($180\text{ m}, g = 10\text{ N/kg}$) in Wh | Single-Choice |
+| 5 | **House 5 – Light It Up** 💡 | Solar modules: series vs. parallel ($3\text{ V} \to 6\text{ V}$) | Single-Choice |
+| 6 | **House 6 – The Secret Number Code** 🔐 | Deterministic 11×10 number grid | Number Grid |
+| 7 | **House 7 – Backup Power & Radio** 📻 *(Bonus)* | Safe 72-hour prep & CO hazards | Multi-Select |
+| 8 | **House 8 – Energy Units: Wh & kWh** ⚡ *(Bonus)* | Converting kWh/Wh & fridge backup runtime | Text Quiz |
+| 9 | **House 9 – Grid Stability & Storage** 🌐 *(Bonus)* | 50 Hz balance & utility storage | Single-Choice |
 
 ---
 
@@ -316,29 +352,37 @@ in the browser, no login, no backend.
 
 ```text
 trt.BlackoutLab/
-├─ 📄 index.html          # 🏠 Start page (language chooser 🇩🇪/🇬🇧)
+├─ 📄 index.html                  # 🏠 Start page (language chooser 🇩🇪/🇬🇧, tools & self-test)
 ├─ 📁 de/
-│  └─ index.html          # 🇩🇪 German game entry point
+│  └─ index.html                  # 🇩🇪 German game entry point
 ├─ 📁 en/
-│  ├─ index.html          # 🇬🇧 English game entry point
-│  └─ README.md           # English documentation
+│  ├─ index.html                  # 🇬🇧 English game entry point
+│  └─ README.md                   # English documentation
 ├─ 📁 css/
-│  └─ styles.css          # 🎨 Layout, house design & animations
+│  └─ styles.css                  # 🎨 Layout, house design, high contrast & a11y styles
 ├─ 📁 js/
-│  ├─ game.js             # 🇩🇪 German game logic & level definitions
-│  └─ game-en.js          # 🇬🇧 English game logic & level definitions
+│  ├─ crypto-utils.js             # 🔐 SHA-256 (Web Crypto + fallback) & code protection
+│  ├─ engine.js                   # ⚙️ Shared game engine (a11y, timer, hints, storage)
+│  ├─ levels-de.js                # 🇩🇪 German level definitions & hashes
+│  ├─ levels-en.js                # 🇬🇧 English level definitions (synced with DE)
+│  ├─ game.js                     # 🇩🇪 German bootstrapper
+│  └─ game-en.js                  # 🇬🇧 English bootstrapper
+├─ 📁 tools/
+│  ├─ hash.html                   # 🔐 Node-free offline SHA-256 hash generator
+│  └─ hash.js
+├─ 📁 tests/
+│  ├─ index.html                  # 🧪 Client-side self-test suite (DE/EN sync, hashes, grid)
+│  └─ tests.js
 ├─ 📁 assets/
-│  ├─ logo.png            # 🖼  Header / README logo
-│  └─ icons/              # 🎨 Optional icons & artwork
-├─ 📁 doc/
-│  ├─ einstiegsszenario…  # 👨‍🏫 Teacher script
-│  ├─ einsatzprotokoll.md # 📝 Printable worksheet
-│  ├─ qr-vorlage….md      # 🔗 QR-code template
-│  └─ reflexion….md       # 🤔 Debrief questions
-├─ 🐳 Dockerfile          # Docker build for nginx
-├─ 🐳 docker-compose.yml  # Compose configuration (Portainer)
-├─ .github/workflows/     # 🚀 CI/CD (Docker image & GitHub Pages)
-└─ 📜 LICENSE             # MIT License
+│  ├─ logo.png                    # 🖼  Header / README logo
+│  └─ icons/                      # 🎨 Optional icons & artwork
+├─ 📁 doc/                        # 👨‍🏫 Teaching & deployment docs (incl. lehrerhandreichung.md)
+├─ 📁 docs/
+│  └─ MEMORY.md                   # 🗂 Original repository note (preserved untouched)
+├─ 🐳 Dockerfile                  # Docker build for nginx
+├─ 🐳 docker-compose.yml          # Compose configuration (Portainer)
+├─ .github/workflows/             # 🚀 CI/CD (Docker image & GitHub Pages)
+└─ 📜 LICENSE                     # MIT License
 ```
 
 ---
@@ -447,29 +491,39 @@ docker-compose up -d
 
 ## 🧩 Customizing Levels
 
-All levels are defined inside the `levels` array in `js/game.js` (or `js/game-en.js` for English).
+All levels are defined inside `js/levels-en.js` (kept in sync with `js/levels-de.js`)—you do not need to modify `js/engine.js`.
 
-### 📝 Texts & Content
+### 📝 Key Fields
 
 ```js
 {
-  title:        "🏠 House 1 – Blackout!",
-  intro:        "Scenario introduction text ...",
-  questionHtml: "<p>Question as HTML ...</p>"
+  id:              1,
+  optional:        false, // true = Bonus House (7–9)
+  title:           "What still works?",
+  competency:      "Curriculum learning goal ...",
+  intro:           "Scenario introduction text ...",
+  supportHelp:     "Helper box for 'Support' mode",
+  hints:           ["Hint 1 (broad)", "Hint 2 (specific)", "Hint 3 (walkthrough)"],
+  explanation:     "Short explanation shown after solving",
+  solutionHash:    "<SHA-256 of canonical answer>",
+  successCodeHash: "<SHA-256 of the house code>",
+  encryptedCode:   "<hex value generated via tools/hash.html>"
 }
 ```
 
-### ✅ Answer Types
+### ✅ Answer Types & Teacher Workflow
 
-| Type | Description | Configuration |
+| Type | Description | Canonical Input for `tools/hash.html` |
 |---|---|---|
-| `multi-select` | Multiple correct answers | `works: true/false` flag per option |
-| `single-choice` | Exactly one correct answer | `correct: true` on the right option |
-| `text-quiz` | Free text / number input | `solution` object with expected values |
-| `number-grid` | Number-grid puzzle | `generateGrid()` function & `successCode` |
+| `multi-select` | Multiple correct answers | Sorted option IDs joined with `\|` (e.g. `bike\|crank`) |
+| `single-choice` | Exactly one correct answer | Option ID directly (e.g. `heat`, `series`) |
+| `text-quiz` | Structured text/number fields (`questionParts`) | Normalized numbers joined with `\|` (e.g. `6\|180`) |
+| `number-grid` | Number-grid puzzle (`generateGrid()`) | Sorted `row,col` coordinates joined with `\|` |
 
-> 👉 **Tip:** If you want to recreate an existing analogue station activity,
-> just adapt the texts & `successCode` for each level.
+1. Open [`tools/hash.html`](tools/hash.html) directly in your browser (no Node or server needed), enter the canonical answer and house code, and paste the generated snippet into `js/levels-en.js` and `js/levels-de.js`.
+2. Open [`tests/index.html`](tests/index.html) to verify DE/EN parity, hashes, and code decryption.
+
+> 👉 **Security note:** Client-side SHA-256 hashes deter casual peeking at the source code, but cannot prevent determined brute-force testing on small answer spaces.
 
 ---
 

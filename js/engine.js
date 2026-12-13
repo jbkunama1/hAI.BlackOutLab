@@ -20,6 +20,172 @@
     return document.getElementById(id);
   }
 
+  function bindMediaFallback(imgEl) {
+    if (!imgEl || imgEl.dataset.fallbackBound === "1") return;
+    imgEl.dataset.fallbackBound = "1";
+    imgEl.addEventListener("error", () => {
+      const frame = imgEl.closest(".scene-media-frame");
+      if (frame) frame.classList.add("is-error");
+      imgEl.classList.add("hidden");
+    });
+  }
+
+  function attachAllMediaFallbacks() {
+    document.querySelectorAll(".scene-media-img").forEach(bindMediaFallback);
+  }
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(k => el.setAttribute(k, String(attrs[k])));
+    }
+    return el;
+  }
+
+  function svgText(x, y, text, attrs) {
+    const t = svgEl("text", Object.assign({
+      x: x,
+      y: y,
+      fill: "#e2e8f0",
+      "font-size": "13",
+      "font-family": "system-ui, sans-serif",
+      "font-weight": "600"
+    }, attrs || {}));
+    t.textContent = text;
+    return t;
+  }
+
+  function createLevelSvgDiagram(diagramId, altText) {
+    const svg = svgEl("svg", {
+      viewBox: "0 0 400 240",
+      class: "level-diagram-svg",
+      role: "img",
+      "aria-label": altText || "Diagram"
+    });
+
+    // Subtle dark slate backdrop & grid lines
+    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 400, height: 240, rx: 12, fill: "#0b1325" }));
+    for (let gx = 40; gx < 400; gx += 40) {
+      svg.appendChild(svgEl("line", { x1: gx, y1: 0, x2: gx, y2: 240, stroke: "rgba(148,163,184,0.1)", "stroke-width": 1 }));
+    }
+    for (let gy = 40; gy < 240; gy += 40) {
+      svg.appendChild(svgEl("line", { x1: 0, y1: gy, x2: 400, y2: gy, stroke: "rgba(148,163,184,0.1)", "stroke-width": 1 }));
+    }
+
+    if (diagramId === "offgrid-devices") {
+      // Left: interrupted 230 V grid pylon
+      svg.appendChild(svgEl("rect", { x: 26, y: 34, width: 152, height: 172, rx: 12, fill: "rgba(239,68,68,0.1)", stroke: "rgba(248,113,113,0.55)", "stroke-width": 1.5 }));
+      svg.appendChild(svgEl("path", { d: "M102 64 L82 140 L122 140 Z", fill: "none", stroke: "#94a3b8", "stroke-width": 2.5 }));
+      svg.appendChild(svgEl("line", { x1: 72, y1: 90, x2: 132, y2: 90, stroke: "#94a3b8", "stroke-width": 2.5 }));
+      svg.appendChild(svgEl("line", { x1: 68, y1: 66, x2: 136, y2: 136, stroke: "#f87171", "stroke-width": 4, "stroke-linecap": "round" }));
+      svg.appendChild(svgEl("line", { x1: 136, y1: 66, x2: 68, y2: 136, stroke: "#f87171", "stroke-width": 4, "stroke-linecap": "round" }));
+      svg.appendChild(svgText(102, 182, "230 V OFF", { "text-anchor": "middle", fill: "#fca5a5" }));
+
+      // Right: autonomous power sources (battery + sun + mechanical gear)
+      svg.appendChild(svgEl("rect", { x: 222, y: 34, width: 152, height: 172, rx: 12, fill: "rgba(34,197,94,0.1)", stroke: "rgba(74,222,128,0.55)", "stroke-width": 1.5 }));
+      // Sun circle
+      svg.appendChild(svgEl("circle", { cx: 265, cy: 92, r: 16, fill: "#fbbf24" }));
+      // Battery icon
+      svg.appendChild(svgEl("rect", { x: 308, y: 74, width: 38, height: 52, rx: 6, fill: "none", stroke: "#4ade80", "stroke-width": 2.5 }));
+      svg.appendChild(svgEl("rect", { x: 320, y: 67, width: 14, height: 7, rx: 2, fill: "#4ade80" }));
+      svg.appendChild(svgEl("rect", { x: 314, y: 92, width: 26, height: 28, rx: 2, fill: "#22c55e" }));
+      svg.appendChild(svgText(298, 182, "AUTARK / OFF-GRID", { "text-anchor": "middle", fill: "#86efac" }));
+    } else if (diagramId === "household-shares") {
+      // House outline with 4 equal schematic zones (no answer spoiler)
+      svg.appendChild(svgEl("polygon", { points: "200,26 64,98 336,98", fill: "rgba(56,189,248,0.14)", stroke: "#38bdf8", "stroke-width": 2.5 }));
+      svg.appendChild(svgEl("rect", { x: 84, y: 98, width: 232, height: 116, rx: 4, fill: "rgba(15,23,42,0.85)", stroke: "#94a3b8", "stroke-width": 2 }));
+      svg.appendChild(svgEl("line", { x1: 200, y1: 98, x2: 200, y2: 214, stroke: "rgba(148,163,184,0.45)", "stroke-width": 1.5 }));
+      svg.appendChild(svgEl("line", { x1: 84, y1: 156, x2: 316, y2: 156, stroke: "rgba(148,163,184,0.45)", "stroke-width": 1.5 }));
+      // Four neutral icons: Lightbulb, IT screen, Pot, Radiator waves
+      svg.appendChild(svgEl("circle", { cx: 142, cy: 124, r: 10, fill: "#fbbf24" }));
+      svg.appendChild(svgText(142, 146, "LED", { "text-anchor": "middle", "font-size": "11" }));
+      svg.appendChild(svgEl("rect", { x: 242, y: 112, width: 32, height: 20, rx: 3, fill: "none", stroke: "#38bdf8", "stroke-width": 2 }));
+      svg.appendChild(svgText(258, 146, "IT", { "text-anchor": "middle", "font-size": "11" }));
+      svg.appendChild(svgEl("rect", { x: 126, y: 170, width: 32, height: 18, rx: 4, fill: "none", stroke: "#f59e0b", "stroke-width": 2 }));
+      svg.appendChild(svgText(142, 204, "🍳", { "text-anchor": "middle", "font-size": "13" }));
+      svg.appendChild(svgEl("path", { d: "M244 188 Q250 170 256 188 T268 188", fill: "none", stroke: "#fb7185", "stroke-width": 2.5 }));
+      svg.appendChild(svgText(258, 204, "°C / H₂O", { "text-anchor": "middle", "font-size": "11" }));
+    } else if (diagramId === "grid-cipher") {
+      // 4-digit digital matrix motif
+      svg.appendChild(svgEl("rect", { x: 42, y: 38, width: 316, height: 164, rx: 14, fill: "rgba(15,23,42,0.9)", stroke: "#fbbf24", "stroke-width": 2 }));
+      const cols = [72, 144, 216, 288];
+      cols.forEach((cx, idx) => {
+        svg.appendChild(svgEl("rect", { x: cx, y: 74, width: 50, height: 68, rx: 8, fill: "rgba(251,191,36,0.14)", stroke: "#fbbf24", "stroke-width": 1.5 }));
+        svg.appendChild(svgText(cx + 25, 117, idx === 2 ? "2" : "?", {
+          "text-anchor": "middle",
+          "font-size": "28",
+          fill: idx === 2 ? "#fbbf24" : "#94a3b8"
+        }));
+      });
+      svg.appendChild(svgText(200, 178, "11 × 10 MATRIX  →  PIN", { "text-anchor": "middle", fill: "#fde68a" }));
+    } else if (diagramId === "emergency-radio") {
+      // Crank emergency radio schematic
+      svg.appendChild(svgEl("rect", { x: 86, y: 78, width: 190, height: 112, rx: 14, fill: "#1e293b", stroke: "#38bdf8", "stroke-width": 2.5 }));
+      svg.appendChild(svgEl("line", { x1: 110, y1: 78, x2: 146, y2: 26, stroke: "#cbd5e1", "stroke-width": 3, "stroke-linecap": "round" }));
+      svg.appendChild(svgEl("circle", { cx: 148, cy: 134, r: 28, fill: "#0f172a", stroke: "#64748b", "stroke-width": 2 }));
+      svg.appendChild(svgEl("rect", { x: 196, y: 102, width: 60, height: 26, rx: 4, fill: "#020617", stroke: "#fbbf24", "stroke-width": 1.5 }));
+      svg.appendChild(svgText(226, 120, "FM / DAB+", { "text-anchor": "middle", "font-size": "10", fill: "#fbbf24" }));
+      // Hand crank handle
+      svg.appendChild(svgEl("path", { d: "M276 134 L308 134 L308 106 L324 106", fill: "none", stroke: "#fbbf24", "stroke-width": 4, "stroke-linecap": "round" }));
+      // Radio waves
+      svg.appendChild(svgEl("path", { d: "M164 36 Q180 44 176 60", fill: "none", stroke: "#4ade80", "stroke-width": 2.5, "stroke-linecap": "round" }));
+      svg.appendChild(svgEl("path", { d: "M176 26 Q198 38 192 64", fill: "none", stroke: "#4ade80", "stroke-width": 2.5, "stroke-linecap": "round" }));
+      svg.appendChild(svgText(200, 216, "72 h · OFF-GRID RADIO", { "text-anchor": "middle", fill: "#a5f3fc" }));
+    } else {
+      // energy-units: kWh -> Wh -> W * h scale
+      svg.appendChild(svgEl("rect", { x: 34, y: 46, width: 140, height: 76, rx: 10, fill: "rgba(56,189,248,0.14)", stroke: "#38bdf8", "stroke-width": 2 }));
+      svg.appendChild(svgText(104, 80, "1 kWh", { "text-anchor": "middle", "font-size": "18", fill: "#7dd3fc" }));
+      svg.appendChild(svgText(104, 104, "= 1 000 Wh", { "text-anchor": "middle", "font-size": "14", fill: "#e2e8f0" }));
+      svg.appendChild(svgEl("path", { d: "M184 84 L218 84", stroke: "#fbbf24", "stroke-width": 3, "stroke-linecap": "round" }));
+      svg.appendChild(svgEl("polygon", { points: "218,77 230,84 218,91", fill: "#fbbf24" }));
+      svg.appendChild(svgEl("rect", { x: 236, y: 46, width: 130, height: 76, rx: 10, fill: "rgba(34,197,94,0.14)", stroke: "#4ade80", "stroke-width": 2 }));
+      svg.appendChild(svgText(301, 80, "E = P · t", { "text-anchor": "middle", "font-size": "17", fill: "#86efac" }));
+      svg.appendChild(svgText(301, 104, "t = E ÷ P", { "text-anchor": "middle", "font-size": "14", fill: "#e2e8f0" }));
+      svg.appendChild(svgText(200, 182, "Wh  /  kWh  /  W · h", { "text-anchor": "middle", "font-size": "15", fill: "#fde68a" }));
+    }
+
+    return svg;
+  }
+
+  function renderLevelMedia(level) {
+    if (!level || !level.media) return null;
+    const fig = document.createElement("figure");
+    fig.className = "level-figure";
+
+    const frame = document.createElement("div");
+    if (level.media.src) {
+      frame.className = "scene-media-frame scene-media-4x3";
+      const img = document.createElement("img");
+      img.src = level.media.src;
+      img.alt = level.media.alt || level.title || "";
+      img.className = "scene-media-img";
+      img.setAttribute("referrerpolicy", "no-referrer");
+      bindMediaFallback(img);
+
+      const fallback = document.createElement("span");
+      fallback.className = "scene-media-fallback";
+      fallback.setAttribute("aria-hidden", "true");
+      fallback.textContent = level.icon || "⚡";
+
+      frame.appendChild(img);
+      frame.appendChild(fallback);
+    } else if (level.media.diagram) {
+      frame.className = "scene-media-frame scene-media-diagram";
+      frame.appendChild(createLevelSvgDiagram(level.media.diagram, level.media.alt || level.title));
+    }
+
+    fig.appendChild(frame);
+
+    if (level.media.caption) {
+      const cap = document.createElement("figcaption");
+      cap.className = "level-figcaption";
+      cap.textContent = level.media.caption;
+      fig.appendChild(cap);
+    }
+
+    return fig;
+  }
+
   function getCrypto() {
     return typeof window !== "undefined" ? window.BlackoutCrypto : null;
   }
@@ -374,9 +540,15 @@
       content.appendChild(compBox);
     }
 
+    const topGrid = document.createElement("div");
+    topGrid.className = level.media ? "level-top-grid" : "";
+
+    const introCol = document.createElement("div");
+    introCol.className = "level-top-text";
+
     const pIntro = document.createElement("p");
     pIntro.textContent = level.intro;
-    content.appendChild(pIntro);
+    introCol.appendChild(pIntro);
 
     if (difficulty === "support" && level.supportHelp) {
       const supBox = document.createElement("div");
@@ -385,8 +557,17 @@
       supTitle.textContent = `🛟 ${config.ui.supportHelpTitle}: `;
       supBox.appendChild(supTitle);
       supBox.appendChild(document.createTextNode(level.supportHelp));
-      content.appendChild(supBox);
+      introCol.appendChild(supBox);
     }
+
+    topGrid.appendChild(introCol);
+
+    const mediaFig = renderLevelMedia(level);
+    if (mediaFig) {
+      topGrid.appendChild(mediaFig);
+    }
+
+    content.appendChild(topGrid);
 
     const puzzleContainer = document.createElement("div");
     puzzleContainer.id = "puzzle";
@@ -957,6 +1138,100 @@
 
     if (outro) outro.classList.remove("hidden");
     updateProgress(activeLevels.length - 1, true);
+    triggerConfetti();
+  }
+
+  function triggerConfetti() {
+    if (typeof window === "undefined" || !document || document.hidden) return;
+    try {
+      const colors = ["#fbbf24", "#38bdf8", "#4ade80", "#f43f5e", "#a78bfa", "#34d399", "#f87171"];
+      const count = 75;
+      const container = document.body;
+      const canvas = document.createElement("canvas");
+      canvas.className = "confetti-canvas";
+      canvas.style.position = "fixed";
+      canvas.style.top = "0";
+      canvas.style.left = "0";
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
+      canvas.style.pointerEvents = "none";
+      canvas.style.zIndex = "9999";
+      container.appendChild(canvas);
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        canvas.remove();
+        return;
+      }
+
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener("resize", () => {
+        if (!canvas.isConnected) return;
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const particles = [];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: width * 0.5 + (Math.random() - 0.5) * 200,
+          y: height * 0.3 + (Math.random() - 0.5) * 50,
+          vx: (Math.random() - 0.5) * 12,
+          vy: Math.random() * -14 - 4,
+          ax: (Math.random() - 0.5) * 0.5,
+          ay: 0.35 + Math.random() * 0.2,
+          size: 6 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 12,
+          opacity: 1
+        });
+      }
+
+      let startTime = null;
+      const duration = 3500;
+
+      function update(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        ctx.clearRect(0, 0, width, height);
+
+        const progress = elapsed / duration;
+        const fadeStart = 0.7;
+
+        particles.forEach(p => {
+          p.vx += p.ax;
+          p.vy += p.ay;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+
+          if (progress > fadeStart) {
+            p.opacity = Math.max(0, 1 - (progress - fadeStart) / (1 - fadeStart));
+          }
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.globalAlpha = p.opacity;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+
+        if (elapsed < duration && canvas.isConnected) {
+          requestAnimationFrame(update);
+        } else {
+          canvas.remove();
+        }
+      }
+
+      requestAnimationFrame(update);
+    } catch (_err) {
+      // Ignore if canvas unsupported
+    }
   }
 
   function bindControls() {
@@ -1073,6 +1348,7 @@
     config = cfg;
     document.addEventListener("DOMContentLoaded", () => {
       loadA11yPrefs();
+      attachAllMediaFallbacks();
       refreshCryptoFallbackNotice();
       renderProgressSteps();
       updateModeButtons();

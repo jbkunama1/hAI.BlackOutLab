@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Blackout Lab – Selbsttest (ohne Build)</title>
+  <meta name="description" content="Browserbasierter Selbsttest für Blackout Lab: Prüft Level-Konsistenz (DE/EN), Hash-Lösungen, Code-Entschlüsselung und Differenzierung.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <a href="#app" class="skip-link">Zum Inhalt springen</a>
+  <header class="app-header">
+    <div class="brand">
+      <img src="../assets/logo.png" alt="Blackout Lab Logo" class="logo">
+      <div class="title-block">
+        <h1>Blackout Lab – Selbsttest</h1>
+        <p>Automatische Prüfung aller Level, Hashes und DE/EN-Synchronität direkt im Browser.</p>
+      </div>
+    </div>
+    <nav class="top-nav" aria-label="Navigation">
+      <a href="../index.html" class="nav-pill nav-link">🌐 Startseite</a>
+      <a href="../de/index.html" class="nav-pill nav-link">🇩🇪 Spiel (DE)</a>
+      <a href="../en/index.html" class="nav-pill nav-link">🇬🇧 Game (EN)</a>
+      <a href="../tools/hash.html" class="nav-pill nav-link">🔐 Hash-Tool</a>
+    </nav>
+  </header>
+
+  <main id="app" tabindex="-1">
+    <section class="card">
+      <div class="card-content">
+        <h2>🧪 Prüfsuite (Client-Side)</h2>
+        <p id="test-summary" class="feedback" role="status" aria-live="polite">Tests werden ausgeführt…</p>
+        <button id="btn-rerun" type="button" class="btn primary">Tests erneut ausführen</button>
+        <div id="test-results" class="hints-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/crypto-utils.js"></script>
+  <script src="../js/levels-de.js"></script>
+  <script src="../js/levels-en.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>

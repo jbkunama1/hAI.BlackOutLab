@@ -70,6 +70,11 @@
         competency: "Analyze the impact of a blackout on everyday infrastructure and justify grid-independent alternatives.",
         intro: "Click all items that can still work during a widespread power outage.",
         type: "multi-select",
+        media: {
+          diagram: "offgrid-devices",
+          alt: "Schematic diagram comparing interrupted 230 V public grid against mechanical, battery, and solar devices",
+          caption: "Key blackout check: Does a device depend on the public power grid or operate off-grid?"
+        },
         supportHelp: "Ask yourself for each item: does it need a wall outlet, waterworks pumps, or a powered network—or does it work mechanically / with its own battery or solar cell?",
         hints: [
           "Hint 1 (broad): Focus on devices that do not depend on wall sockets.",
@@ -113,6 +118,11 @@
         competency: "Calculate electrical energy (Wh) and runtime of devices using proportional reasoning.",
         intro: "Plan smartly: how long does your stored energy really last?",
         type: "text-quiz",
+        media: {
+          src: "../assets/images/scene_powerbank_charging_1797174427636.jpg",
+          alt: "Technical isometric blueprint showing a portable powerbank connected to a smartphone and Wi-Fi router",
+          caption: "Blackout energy budgeting: Powerbank (36 Wh), smartphone (6 Wh/charge), & router (12 Wh/h)"
+        },
         supportHelp: "Formula guide: Full charges = Powerbank energy (Wh) ÷ Energy per charge (Wh). Minutes = (Powerbank energy ÷ Energy per hour) × 60.",
         hints: [
           "Hint 1 (broad): Divide total stored energy by the demand of each device.",
@@ -140,6 +150,11 @@
         successCodeHash: "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
         encryptedCode: "a268",
         supportOverride: {
+          media: {
+            src: "../assets/images/scene_powerbank_charging_1797174427636.jpg",
+            alt: "Technical isometric blueprint showing a portable powerbank connected to a smartphone and Wi-Fi router",
+            caption: "Support mode: Smaller powerbank (24 Wh), smartphone (6 Wh/charge), & router (12 Wh/h)"
+          },
           questionParts: [
             [{ text: "Easier numbers (Support): A smaller powerbank stores " }, { strong: "24 Wh" }, { text: " of energy." }],
             [
@@ -178,6 +193,11 @@
         competency: "Compare household energy consumption sectors and recognize thermal energy savings potential.",
         intro: "Which area consumes the most energy in an everyday household?",
         type: "single-choice",
+        media: {
+          diagram: "household-shares",
+          alt: "Cross-section diagram of a residential house showing lighting, electronics, kitchen, and heating/hot water zones",
+          caption: "Four household energy sectors—which one accounts for the largest share?"
+        },
         supportHelp: "Think about what takes more energy: glowing LED bulbs or heating an entire apartment and gallons of shower water.",
         hints: [
           "Hint 1 (broad): Think about systems that generate large amounts of heat.",
@@ -212,6 +232,11 @@
         competency: "Calculate gravitational potential energy and compare mechanical energy density with batteries.",
         intro: "How much potential energy is stored in a 20 kg stone carried up to a 180 m high hill or tower (gravity g = 10 N/kg)?",
         type: "single-choice",
+        media: {
+          src: "../assets/images/scene_potential_energy_1797174430236.jpg",
+          alt: "Physics blueprint showing a 20 kg stone block next to a 180 m tower with elevation arrow and pulley",
+          caption: "Gravitational potential storage: m = 20 kg · h = 180 m · g = 10 N/kg (1 Wh = 3,600 J)"
+        },
         supportHelp: "Intermediate step: E = m · g · h = 20 kg · 10 N/kg · 180 m = 36,000 Joules. Now divide by 3,600 to convert Joules (J) to Watt-hours (Wh)!",
         hints: [
           "Hint 1 (broad): First compute gravitational potential energy in Joules using mass, gravity, and height.",
@@ -246,6 +271,11 @@
         competency: "Distinguish series and parallel connections of voltage sources and wire modules purposefully.",
         intro: "You have two identical solar modules rated at 3 V each. Your emergency lamp requires 6 V to shine. How must you connect the two modules?",
         type: "single-choice",
+        media: {
+          src: "../assets/images/scene_solar_modules_1797174431833.jpg",
+          alt: "Isometric diagram of two identical 3 V photovoltaic solar panels beside a 6 V emergency LED lantern",
+          caption: "Two identical 3 V solar modules and a 6 V emergency lamp"
+        },
         supportHelp: "Rule of thumb: Plus-to-Minus (series) adds voltages (3 V + 3 V). Plus-to-Plus (parallel) keeps voltage at 3 V.",
         hints: [
           "Hint 1 (broad): You need to increase the individual 3 V voltages up to 6 V.",
@@ -278,6 +308,11 @@
         competency: "Scan patterns systematically, verify errors, and encode digital information compactly.",
         intro: "Mark all cells containing the digit 2—together the marked cells form the four-digit emergency code. Every cell is clickable!",
         type: "number-grid",
+        media: {
+          diagram: "grid-cipher",
+          alt: "Schematic 4-digit matrix scanner illustrating the four-digit emergency code pattern",
+          caption: "All cells containing the digit '2' in the 11×10 grid draw the four-digit pattern"
+        },
         supportHelp: "Scan row by row from left to right. Row 6 (the middle divider row) contains no 2s at all!",
         hints: [
           "Hint 1 (broad): Work methodically row by row so you do not miss any 2.",
@@ -316,6 +351,11 @@
         competency: "Evaluate safe emergency power and information preparedness measures and spot indoor hazards.",
         intro: "Bonus House: Select the 4 safe and practical measures for emergency power and alerts at home.",
         type: "multi-select",
+        media: {
+          diagram: "emergency-radio",
+          alt: "Technical diagram of a hand-crank emergency radio with broadcast waves and battery symbol",
+          caption: "72-hour preparedness: Safe off-grid alerts and power without indoor exhaust hazards"
+        },
         supportHelp: "Watch out for safety: combustion engines (gasoline) must NEVER run indoors, and standard VoIP routers do not work without grid power.",
         hints: [
           "Hint 1 (broad): Which devices deliver alerts and light off-grid without producing toxic exhaust indoors?",
@@ -353,6 +393,11 @@
         competency: "Convert between energy units (Wh, kWh, J) and calculate how long a home battery can back up appliances.",
         intro: "Bonus House: Convert a home battery's stored energy and calculate the runtime of an emergency fridge.",
         type: "text-quiz",
+        media: {
+          diagram: "energy-units",
+          alt: "Diagram illustrating conversion from kilowatt-hours (1 kWh = 1,000 Wh) and runtime of a 150 W refrigerator",
+          caption: "Conversion: 1 kWh = 1,000 Wh · Runtime (h) = Energy (Wh) ÷ Power (W)"
+        },
         supportHelp: "Formula guide: 1 kWh = 1,000 Wh. Runtime (h) = Energy (Wh) ÷ Power (W).",
         hints: [
           "Hint 1 (broad): First convert kilowatt-hours (kWh) to watt-hours (Wh) by multiplying by 1,000.",
@@ -404,6 +449,11 @@
         competency: "Explain the 50 Hz balance between generation and demand and the stabilizing role of grid-scale storage.",
         intro: "Bonus House: The European power grid must stay stable at 50 Hz. On a sunny noon, far more solar power is generated than consumed. What stabilizes the grid?",
         type: "single-choice",
+        media: {
+          src: "../assets/images/scene_grid_storage_1797174429175.jpg",
+          alt: "Isometric grid illustration showing solar houses, wind turbine, pylons, utility battery storage, and pumped-hydro reservoir",
+          caption: "50 Hz grid balance: Solar & wind generation, transmission, and utility-scale storage"
+        },
         supportHelp: "Think: When there is surplus electricity in the grid, extra energy should be absorbed (stored) rather than adding even more coal power!",
         hints: [
           "Hint 1 (broad): The grid itself stores almost no energy—generation and consumption must match every second.",
