@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blackout Lab</title>
+  <meta name="description" content="Blackout Lab – cooperative browser escape game about power outages and the energy transition for grade 8 and up.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <a href="#app" class="skip-link">Skip to main content</a>
+  <header class="app-header">
+    <div class="brand">
+      <img src="../assets/logo.png" alt="Logo of the online escape game Blackout Lab" class="logo">
+      <div class="title-block">
+        <h1>Blackout Lab</h1>
+        <p>The collaborative escape game about power outages &amp; the energy transition.</p>
+      </div>
+    </div>
+    <nav class="top-nav" aria-label="Navigation">
+      <a href="../index.html" class="nav-pill nav-link">🌐 Language</a>
+      <span class="nav-pill">Escape Game</span>
+      <span class="nav-pill">Grade 8+</span>
+      <span class="nav-pill">approx. 45–60 min</span>
+    </nav>
+    <div class="a11y-controls" role="group" aria-label="Display and accessibility">
+      <button type="button" class="a11y-btn" data-font-size="normal" aria-pressed="true" aria-label="Normal font size">A</button>
+      <button type="button" class="a11y-btn" data-font-size="large" aria-pressed="false" aria-label="Large font size">A+</button>
+      <button type="button" class="a11y-btn" data-font-size="xlarge" aria-pressed="false" aria-label="Extra large font size">A++</button>
+      <button id="btn-high-contrast" type="button" class="a11y-btn" aria-pressed="false">◐ Contrast</button>
+    </div>
+    <div class="time-info" aria-label="Game time">
+      <span class="time-label">⏱ Time:</span>
+      <span id="time-display" class="time-value">0:00</span>
+      <span class="time-hint">(Recommended: 45–60 min)</span>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1">
+    <div id="crypto-fallback-notice" class="card info-banner hidden" role="status" aria-live="polite">
+      ℹ️ Notice: The browser API <code>crypto.subtle</code> is unavailable in this context (e.g. <code>file://</code>). The game continues normally using the built-in local SHA-256 fallback.
+    </div>
+
+    <div id="resume-banner" class="card resume-banner hidden" role="region" aria-label="Saved progress">
+      <p id="resume-text" class="resume-text"></p>
+      <div class="resume-actions">
+        <button id="btn-resume" type="button" class="btn primary btn-small">Resume</button>
+        <button id="btn-reset-progress" type="button" class="btn btn-small">Reset</button>
+      </div>
+    </div>
+
+    <section id="intro" class="card card-house intro-card">
+      <div class="house-header">
+        <span class="house-number">Start</span>
+      </div>
+      <div class="card-content intro-layout">
+        <div class="intro-text">
+          <h2>🌃 Blackout in Your City</h2>
+          <p>
+            Suddenly everything goes quiet. No lights, no trams, no Wi-Fi. Only a few
+            devices still work – and you have one hour to save your city's power supply.
+          </p>
+          <p>
+            Work through the puzzles house by house, collect codes, and bring the
+            systems back online step by step – just like in a digital escape room.
+          </p>
+          <ul class="intro-list">
+            <li>🔎 Analyze what still works during a blackout.</li>
+            <li>🔋 Plan how to use batteries, powerbanks &amp; storage.</li>
+            <li>☀️ Wire solar modules cleverly to bring light into the dark.</li>
+          </ul>
+          <button id="btn-start" type="button" class="btn primary btn-large">Start Mission</button>
+        </div>
+        <div class="intro-visual">
+          <div class="city-card">
+            <div class="city-sky">
+              <span class="city-moon">☾</span>
+              <span class="city-star">✦</span>
+              <span class="city-star">✦</span>
+            </div>
+            <div class="city-buildings">
+              <div class="building building-dark"></div>
+              <div class="building building-signal"></div>
+              <div class="building building-lit"></div>
+            </div>
+            <div class="city-status">
+              <span class="status-chip status-danger">🔒 Blackout active</span>
+              <span class="status-chip status-warning">⏱ Time running…</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card progress-card">
+      <h2 class="progress-title">Your Escape Progress</h2>
+      <div class="mode-controls" aria-label="Classroom settings">
+        <div class="mode-group">
+          <span class="mode-label">Level:</span>
+          <div class="segmented-group" role="group" aria-label="Differentiation">
+            <button type="button" class="seg-btn" data-diff="support" aria-pressed="false">Support</button>
+            <button type="button" class="seg-btn active" data-diff="standard" aria-pressed="true">Standard</button>
+            <button type="button" class="seg-btn" data-diff="challenge" aria-pressed="false">Challenge</button>
+          </div>
+        </div>
+        <div class="mode-group">
+          <span class="mode-label">Scope:</span>
+          <div class="segmented-group" role="group" aria-label="Level scope">
+            <button type="button" class="seg-btn active" data-scope="base" aria-pressed="true">6 Houses (Core)</button>
+            <button type="button" class="seg-btn" data-scope="extended" aria-pressed="false">9 Houses (+ Bonus)</button>
+          </div>
+        </div>
+      </div>
+      <div id="progress-bar" class="progress-bar">
+        <div class="progress-line"></div>
+        <div id="progress-steps" class="progress-steps" role="list" aria-label="Game progress">
+          <div class="progress-step" role="listitem" aria-label="House 1" data-step="1">1</div>
+          <div class="progress-step" role="listitem" aria-label="House 2" data-step="2">2</div>
+          <div class="progress-step" role="listitem" aria-label="House 3" data-step="3">3</div>
+          <div class="progress-step" role="listitem" aria-label="House 4" data-step="4">4</div>
+          <div class="progress-step" role="listitem" aria-label="House 5" data-step="5">5</div>
+          <div class="progress-step" role="listitem" aria-label="House 6" data-step="6">6</div>
+        </div>
+      </div>
+      <p id="progress-hint" class="progress-hint">Unlock all six core houses to obtain the emergency code.</p>
+      <div class="storage-footer">
+        <span id="storage-notice" class="storage-notice">
+          🔒 Privacy: Only your current house index is stored locally in your browser (no names, no cookies, no server).
+        </span>
+        <button id="btn-reset-inline" type="button" class="btn btn-small">Reset Progress</button>
+      </div>
+    </section>
+
+    <section id="level-container"></section>
+
+    <section id="outro" class="card card-house hidden outro-card">
+      <div class="house-header">
+        <span class="house-number">✅</span>
+      </div>
+      <div class="card-content">
+        <h2>You Ended the Blackout! 🎉</h2>
+        <p id="outro-text">
+          You solved all puzzles and restored power to your city.
+        </p>
+        <p id="outro-time" class="outro-time"></p>
+        <div class="outro-badges">
+          <span class="badge">🧠 Energy Transition Experts</span>
+          <span class="badge">🤝 Teamwork Complete</span>
+          <span class="badge">🔐 Escape Code Cracked</span>
+        </div>
+        <button id="btn-restart" type="button" class="btn">Play Again</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <small>
+      "Blackout Lab" – a free educational adaptation inspired by escape games about the energy transition
+    </small>
+  </footer>
+
+  <script src="../js/crypto-utils.js"></script>
+  <script src="../js/levels-en.js"></script>
+  <script src="../js/engine.js"></script>
+  <script src="../js/game-en.js"></script>
+</body>
+</html>

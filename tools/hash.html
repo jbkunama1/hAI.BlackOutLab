@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Blackout Lab – SHA-256 Hash-Generator (Lehrkräfte)</title>
+  <meta name="description" content="Offline-Werkzeug für Lehrkräfte zum Erzeugen von SHA-256-Lösungshashes und Code-Schutz für Blackout Lab.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img src="../assets/logo.png" alt="Blackout Lab Logo" class="logo">
+      <div class="title-block">
+        <h1>Blackout Lab – Hash-Generator</h1>
+        <p>Node-freies Offline-Werkzeug für Lehrkräfte zur Pflege eigener Level.</p>
+      </div>
+    </div>
+    <nav class="top-nav" aria-label="Navigation">
+      <a href="../index.html" class="nav-pill nav-link">🌐 Startseite</a>
+      <a href="../de/index.html" class="nav-pill nav-link">🇩🇪 Spiel (DE)</a>
+      <a href="../en/index.html" class="nav-pill nav-link">🇬🇧 Game (EN)</a>
+    </nav>
+  </header>
+
+  <main id="app">
+    <div id="crypto-fallback-notice" class="card info-banner hidden" role="status" aria-live="polite">
+      ℹ️ Hinweis: <code>crypto.subtle</code> ist in diesem Kontext nicht verfügbar (z. B. unter <code>file://</code>). Es wird automatisch der lokale SHA-256-Fallback genutzt.
+    </div>
+
+    <section class="card">
+      <div class="card-content">
+        <h2>🔐 Level-Hashes &amp; geschützten Code erzeugen</h2>
+        <p>
+          Mit diesem Werkzeug berechnest du neue Hashes für eigene Aufgaben, ohne Node.js oder einen Server zu starten.
+          <strong>Wichtiger Hinweis zur Sicherheit:</strong> Clientseitige SHA-256-Hashes verhindern nur beiläufiges Spicken im Quelltext – bei kleinen Antwortmengen kann jemand mit Entwicklerwissen dennoch lokal durchprobieren.
+        </p>
+
+        <div class="tools-grid">
+          <div class="tools-field">
+            <label for="answer-input" class="quiz-label">Kanonische Lösung (z. B. <code>heat</code>, <code>6|180</code> oder sortierte IDs mit <code>|</code>)</label>
+            <input id="answer-input" type="text" class="tools-input" placeholder="z. B. 6|180">
+          </div>
+
+          <div class="tools-field">
+            <label for="code-input" class="quiz-label">Freizuschaltender Haus-Code (z. B. <code>20</code> oder <code>6025</code>)</label>
+            <input id="code-input" type="text" class="tools-input" placeholder="z. B. 20">
+          </div>
+
+          <div>
+            <button id="btn-generate" type="button" class="btn primary">Hashes berechnen</button>
+            <button id="btn-copy" type="button" class="btn">JSON/JS-Block kopieren</button>
+          </div>
+
+          <div id="hash-feedback" class="feedback" aria-live="polite"></div>
+
+          <div class="tools-field">
+            <label for="output-snippet" class="quiz-label">Ausgabe für das Level-Objekt</label>
+            <textarea id="output-snippet" class="tools-output" readonly></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-content">
+        <h3>Format-Hinweise nach Rätseltyp</h3>
+        <ul class="intro-list">
+          <li><strong>Single-Choice:</strong> Option-ID direkt (z. B. <code>series</code> oder <code>10wh</code>).</li>
+          <li><strong>Multi-Select:</strong> Alle richtigen Option-IDs alphabetisch sortiert mit <code>|</code> verbinden (z. B. <code>bike|campstove|crank</code>).</li>
+          <li><strong>Text-Quiz (2 Zahlen):</strong> Normalisierte Zahlen mit <code>|</code> verbinden (z. B. <code>6|180</code>).</li>
+          <li><strong>Zahlengitter:</strong> Sortierte Koordinaten <code>zeile,spalte</code> mit <code>|</code> verbinden (0-basiert, z. B. <code>0,1|0,2|1,0</code>).</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/crypto-utils.js"></script>
+  <script src="hash.js"></script>
+</body>
+</html>

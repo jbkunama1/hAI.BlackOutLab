@@ -1,0 +1,1086 @@
+// js/engine.js
+// Gemeinsame Spiel-Engine für Deutsch (levels-de.js) und Englisch (levels-en.js).
+// Zero innerHTML, strikte CSP-Kompatibilität, Null-Checks auf alle DOM-Elemente.
+
+(function (global) {
+  "use strict";
+
+  let config = null;
+  let difficulty = "standard"; // "support" | "standard" | "challenge"
+  let includeBonus = false;
+  let currentLevelIndex = -1;
+  let gameStartTime = null;
+  let timerInterval = null;
+  let finalElapsedMs = 0;
+
+  const unlockedCodes = new Map();
+  const levelAttempts = new Map();
+
+  function getEl(id) {
+    return document.getElementById(id);
+  }
+
+  function getCrypto() {
+    return typeof window !== "undefined" ? window.BlackoutCrypto : null;
+  }
+
+  function getActiveLevels() {
+    if (!config || !Array.isArray(config.levels)) return [];
+    return includeBonus
+      ? config.levels
+      : config.levels.filter(l => !l.optional);
+  }
+
+  function getEffectiveLevelData(level) {
+    if (difficulty === "support" && level.supportOverride) {
+      return Object.assign({}, level, level.supportOverride);
+    }
+    return level;
+  }
+
+  function formatTemplate(tpl, vars) {
+    let out = String(tpl || "");
+    Object.keys(vars || {}).forEach(key => {
+      out = out.split(`{${key}}`).join(String(vars[key]));
+    });
+    return out;
+  }
+
+  function formatDuration(ms) {
+    const safeMs = Math.max(0, Number.isFinite(ms) ? ms : 0);
+    const totalSeconds = Math.floor(safeMs / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = (totalSeconds % 60).toString().padStart(2, "0");
+    return `${minutes}:${seconds}`;
+  }
+
+  function parseFlexibleNumber(raw) {
+    if (typeof raw !== "string") return NaN;
+    const cleaned = raw.trim().replace(/\s+/g, "").replace(",", ".");
+    if (!cleaned) return NaN;
+    if (!/^[+-]?\d+(\.\d+)?$/.test(cleaned)) return NaN;
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : NaN;
+  }
+
+  function refreshCryptoFallbackNotice() {
+    const notice = getEl("crypto-fallback-notice");
+    const cryptoApi = getCrypto();
+    if (!notice || !cryptoApi) return;
+    if (!cryptoApi.hasWebCrypto() || cryptoApi.isFallbackUsed()) {
+      notice.classList.remove("hidden");
+    }
+  }
+
+  function loadSavedLevelIndex() {
+    if (!config) return -1;
+    try {
+      const raw = window.localStorage.getItem(config.storageKey);
+      if (!raw) return -1;
+      const parsed = JSON.parse(raw);
+      if (
+        parsed &&
+        typeof parsed.levelIndex === "number" &&
+        Number.isInteger(parsed.levelIndex) &&
+        parsed.levelIndex >= 0 &&
+        parsed.levelIndex < config.levels.length
+      ) {
+        return parsed.levelIndex;
+      }
+    } catch (_err) {
+      // Ignorieren, falls localStorage deaktiviert ist
+    }
+    return -1;
+  }
+
+  function saveLevelIndex(index) {
+    if (!config) return;
+    try {
+      const active = getActiveLevels();
+      if (index >= 0 && index < active.length) {
+        window.localStorage.setItem(config.storageKey, JSON.stringify({ levelIndex: index }));
+      } else {
+        window.localStorage.removeItem(config.storageKey);
+      }
+    } catch (_err) {
+      // Ignorieren
+    }
+  }
+
+  function clearSavedProgress() {
+    if (!config) return;
+    try {
+      window.localStorage.removeItem(config.storageKey);
+    } catch (_err) {
+      // Ignorieren
+    }
+  }
+
+  function startTimer() {
+    stopTimer();
+    gameStartTime = Date.now();
+    finalElapsedMs = 0;
+    const el = getEl("time-display");
+    if (el) el.textContent = "0:00";
+
+    timerInterval = setInterval(() => {
+      const target = getEl("time-display");
+      if (!target || gameStartTime === null) return;
+      target.textContent = formatDuration(Date.now() - gameStartTime);
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerInterval !== null) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    if (gameStartTime !== null) {
+      finalElapsedMs = Date.now() - gameStartTime;
+      const el = getEl("time-display");
+      if (el) el.textContent = formatDuration(finalElapsedMs);
+    }
+  }
+
+  async function verifyHashOnly(plain, expectedHash) {
+    const cryptoApi = getCrypto();
+    if (!cryptoApi || !expectedHash) return false;
+    const hash = await cryptoApi.sha256Hex(plain);
+    refreshCryptoFallbackNotice();
+    return hash === expectedHash;
+  }
+
+  async function verifyLevelAnswer(effectiveLevel, answerPlain) {
+    const cryptoApi = getCrypto();
+    if (!cryptoApi) return { ok: false, code: null };
+
+    const hash = await cryptoApi.sha256Hex(answerPlain);
+    refreshCryptoFallbackNotice();
+    if (hash !== effectiveLevel.solutionHash) {
+      return { ok: false, code: null };
+    }
+
+    const code = await cryptoApi.decryptCodeWithAnswer(
+      effectiveLevel.encryptedCode,
+      answerPlain,
+      effectiveLevel.successCodeHash
+    );
+    refreshCryptoFallbackNotice();
+    return { ok: Boolean(code), code };
+  }
+
+  function renderProgressSteps() {
+    const stepsContainer = getEl("progress-steps");
+    const hintEl = getEl("progress-hint");
+    const active = getActiveLevels();
+    if (stepsContainer && config) {
+      stepsContainer.textContent = "";
+      active.forEach((lvl, idx) => {
+        const step = document.createElement("div");
+        step.className = "progress-step";
+        step.setAttribute("role", "listitem");
+        step.setAttribute("data-step", String(idx + 1));
+        step.setAttribute("aria-label", formatTemplate(config.ui.stepAriaTemplate, { num: lvl.id }));
+        step.textContent = String(lvl.id);
+        stepsContainer.appendChild(step);
+      });
+    }
+    if (hintEl && config) {
+      hintEl.textContent = includeBonus ? config.ui.progressHintExtended : config.ui.progressHintBase;
+    }
+  }
+
+  function updateProgress(activeIndex, finished = false) {
+    const steps = document.querySelectorAll(".progress-step");
+    if (!steps.length) return;
+    steps.forEach(step => {
+      step.classList.remove("active", "done");
+      const stepNum = parseInt(step.getAttribute("data-step") || "0", 10) - 1;
+      if (activeIndex === -1) return;
+      if (finished || stepNum < activeIndex) {
+        step.classList.add("done");
+      } else if (stepNum === activeIndex) {
+        step.classList.add("active");
+      }
+    });
+  }
+
+  function updateModeButtons() {
+    document.querySelectorAll("[data-diff]").forEach(btn => {
+      const active = btn.getAttribute("data-diff") === difficulty;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    document.querySelectorAll("[data-scope]").forEach(btn => {
+      const targetScope = includeBonus ? "extended" : "base";
+      const active = btn.getAttribute("data-scope") === targetScope;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  function showResumeBannerIfAvailable() {
+    const savedIdx = loadSavedLevelIndex();
+    const banner = getEl("resume-banner");
+    const resumeText = getEl("resume-text");
+    if (!banner || !resumeText || !config) return;
+
+    if (savedIdx > 0 && savedIdx < config.levels.length) {
+      const lvl = config.levels[savedIdx];
+      resumeText.textContent = formatTemplate(config.ui.resumeTemplate, {
+        id: lvl.id,
+        title: lvl.title
+      });
+      banner.classList.remove("hidden");
+    } else {
+      banner.classList.add("hidden");
+    }
+  }
+
+  function resetEverythingToStart() {
+    stopTimer();
+    gameStartTime = null;
+    finalElapsedMs = 0;
+    currentLevelIndex = -1;
+    unlockedCodes.clear();
+    levelAttempts.clear();
+    clearSavedProgress();
+
+    const timeEl = getEl("time-display");
+    if (timeEl) timeEl.textContent = "0:00";
+
+    const container = getEl("level-container");
+    if (container) container.textContent = "";
+
+    const outro = getEl("outro");
+    if (outro) outro.classList.add("hidden");
+
+    const intro = getEl("intro");
+    if (intro) intro.classList.remove("hidden");
+
+    const banner = getEl("resume-banner");
+    if (banner) banner.classList.add("hidden");
+
+    renderProgressSteps();
+    updateProgress(-1);
+  }
+
+  function startGame() {
+    unlockedCodes.clear();
+    levelAttempts.clear();
+    currentLevelIndex = 0;
+    saveLevelIndex(0);
+
+    const banner = getEl("resume-banner");
+    if (banner) banner.classList.add("hidden");
+    const intro = getEl("intro");
+    if (intro) intro.classList.add("hidden");
+
+    startTimer();
+    renderCurrentLevel();
+  }
+
+  function resumeGameAt(index) {
+    unlockedCodes.clear();
+    levelAttempts.clear();
+    if (index >= getActiveLevels().length) {
+      includeBonus = true;
+      updateModeButtons();
+      renderProgressSteps();
+    }
+    currentLevelIndex = index;
+
+    const banner = getEl("resume-banner");
+    if (banner) banner.classList.add("hidden");
+    const intro = getEl("intro");
+    if (intro) intro.classList.add("hidden");
+
+    startTimer();
+    renderCurrentLevel();
+  }
+
+  function restartGame() {
+    unlockedCodes.clear();
+    levelAttempts.clear();
+    clearSavedProgress();
+    currentLevelIndex = 0;
+    saveLevelIndex(0);
+
+    const outro = getEl("outro");
+    if (outro) outro.classList.add("hidden");
+
+    startTimer();
+    renderCurrentLevel();
+  }
+
+  function renderCurrentLevel() {
+    const container = getEl("level-container");
+    if (!container || !config) return;
+    container.textContent = "";
+
+    const outro = getEl("outro");
+    if (outro) outro.classList.add("hidden");
+
+    const activeLevels = getActiveLevels();
+    if (currentLevelIndex < 0 || currentLevelIndex >= activeLevels.length) {
+      showOutro();
+      return;
+    }
+
+    const baseLevel = activeLevels[currentLevelIndex];
+    const level = getEffectiveLevelData(baseLevel);
+    saveLevelIndex(currentLevelIndex);
+    updateProgress(currentLevelIndex);
+
+    const card = document.createElement("section");
+    card.className = "card card-house";
+
+    const header = document.createElement("div");
+    header.className = "house-header";
+    const houseSpan = document.createElement("span");
+    houseSpan.className = "house-number";
+    houseSpan.textContent = level.optional
+      ? `${config.ui.houseLabel} ${level.id} (${config.ui.bonusTag})`
+      : `${config.ui.houseLabel} ${level.id}`;
+    header.appendChild(houseSpan);
+    card.appendChild(header);
+
+    const content = document.createElement("div");
+    content.className = "card-content";
+
+    const metaBar = document.createElement("div");
+    metaBar.className = "level-meta-bar";
+
+    const h2 = document.createElement("h2");
+    h2.textContent = `${level.icon || ""} ${level.title}`.trim();
+    metaBar.appendChild(h2);
+
+    const attemptsBadge = document.createElement("span");
+    attemptsBadge.id = "attempts-badge";
+    attemptsBadge.className = "attempts-badge";
+    const currentAttempts = levelAttempts.get(level.id) || 0;
+    attemptsBadge.textContent = `${config.ui.attemptsLabel}: ${currentAttempts}`;
+    metaBar.appendChild(attemptsBadge);
+
+    content.appendChild(metaBar);
+
+    if (level.competency) {
+      const compBox = document.createElement("div");
+      compBox.className = "competency-box";
+      const compLabel = document.createElement("strong");
+      compLabel.textContent = `${config.ui.competencyLabel} `;
+      compBox.appendChild(compLabel);
+      compBox.appendChild(document.createTextNode(level.competency));
+      content.appendChild(compBox);
+    }
+
+    const pIntro = document.createElement("p");
+    pIntro.textContent = level.intro;
+    content.appendChild(pIntro);
+
+    if (difficulty === "support" && level.supportHelp) {
+      const supBox = document.createElement("div");
+      supBox.className = "support-box";
+      const supTitle = document.createElement("strong");
+      supTitle.textContent = `🛟 ${config.ui.supportHelpTitle}: `;
+      supBox.appendChild(supTitle);
+      supBox.appendChild(document.createTextNode(level.supportHelp));
+      content.appendChild(supBox);
+    }
+
+    const puzzleContainer = document.createElement("div");
+    puzzleContainer.id = "puzzle";
+    content.appendChild(puzzleContainer);
+
+    // Herausforderung: zusätzliche Transferfrage direkt unter dem Haupträtsel
+    let challengeState = null;
+    if (difficulty === "challenge" && level.challenge) {
+      challengeState = renderChallengeBlock(level.challenge, content);
+    }
+
+    // Gestufte Tipps (1..3)
+    const hints = Array.isArray(level.hints) ? level.hints : [];
+    let revealedHintCount = difficulty === "support" && hints.length > 0 ? 1 : 0;
+
+    const hintsWrapper = document.createElement("div");
+    hintsWrapper.className = "hints-section";
+
+    const btnHint = document.createElement("button");
+    btnHint.type = "button";
+    btnHint.className = "btn btn-small";
+
+    const hintsList = document.createElement("div");
+    hintsList.className = "hints-box hidden";
+
+    function renderHints() {
+      const maxHints = hints.length;
+      if (revealedHintCount >= maxHints) {
+        btnHint.textContent = `💡 ${config.ui.hintAllShown} (${maxHints}/${maxHints})`;
+        btnHint.disabled = true;
+      } else {
+        btnHint.textContent = `💡 ${config.ui.hintButtonPrefix} (${revealedHintCount}/${maxHints})`;
+        btnHint.disabled = false;
+      }
+
+      hintsList.textContent = "";
+      if (revealedHintCount > 0) {
+        hintsList.classList.remove("hidden");
+        for (let i = 0; i < revealedHintCount && i < maxHints; i++) {
+          const item = document.createElement("div");
+          item.className = "hint-item";
+          item.textContent = hints[i];
+          hintsList.appendChild(item);
+        }
+      } else {
+        hintsList.classList.add("hidden");
+      }
+    }
+
+    if (hints.length > 0) {
+      btnHint.addEventListener("click", () => {
+        if (revealedHintCount < hints.length) {
+          revealedHintCount++;
+          renderHints();
+        }
+      });
+      renderHints();
+      hintsWrapper.appendChild(btnHint);
+      hintsWrapper.appendChild(hintsList);
+      content.appendChild(hintsWrapper);
+    }
+
+    const feedback = document.createElement("div");
+    feedback.id = "feedback";
+    feedback.className = "feedback";
+    feedback.setAttribute("role", "status");
+    feedback.setAttribute("aria-live", "polite");
+    content.appendChild(feedback);
+
+    const explanationEl = document.createElement("div");
+    explanationEl.id = "explanation";
+    explanationEl.className = "explanation-box hidden";
+    content.appendChild(explanationEl);
+
+    const codeInfo = document.createElement("p");
+    codeInfo.id = "code-info";
+    content.appendChild(codeInfo);
+
+    const actionRow = document.createElement("div");
+    actionRow.className = "action-row";
+
+    const btnCheck = document.createElement("button");
+    btnCheck.type = "button";
+    btnCheck.textContent = config.ui.checkButton;
+    btnCheck.className = "btn primary";
+    actionRow.appendChild(btnCheck);
+
+    const btnNext = document.createElement("button");
+    btnNext.type = "button";
+    btnNext.textContent = currentLevelIndex === activeLevels.length - 1
+      ? config.ui.finishButton
+      : config.ui.nextHouseButton;
+    btnNext.className = "btn hidden";
+    actionRow.appendChild(btnNext);
+
+    content.appendChild(actionRow);
+    card.appendChild(content);
+    container.appendChild(card);
+
+    function incrementAttempts() {
+      const nextCount = (levelAttempts.get(level.id) || 0) + 1;
+      levelAttempts.set(level.id, nextCount);
+      attemptsBadge.textContent = `${config.ui.attemptsLabel}: ${nextCount}`;
+    }
+
+    function autoAdvanceHintOnError() {
+      if (difficulty !== "challenge" && revealedHintCount < hints.length) {
+        revealedHintCount++;
+        renderHints();
+      }
+    }
+
+    async function completeCheck(mainResult, customWrongText) {
+      if (!mainResult.ok) {
+        autoAdvanceHintOnError();
+        feedback.textContent = customWrongText || config.ui.wrongBaseMsg;
+        feedback.className = "feedback error";
+        return;
+      }
+
+      if (challengeState) {
+        const chosenChallengeId = challengeState.getSelected();
+        if (!chosenChallengeId) {
+          feedback.textContent = config.ui.selectChallengeError;
+          feedback.className = "feedback error";
+          return;
+        }
+        const challengeOk = await verifyHashOnly(
+          chosenChallengeId,
+          level.challenge.solutionHash
+        );
+        if (!challengeOk) {
+          feedback.textContent = config.ui.wrongChallengeMsg;
+          feedback.className = "feedback error";
+          return;
+        }
+      }
+
+      handleResult(true, mainResult.code, level, feedback, explanationEl, codeInfo, btnCheck, btnNext, challengeState);
+    }
+
+    switch (level.type) {
+      case "multi-select":
+        renderMultiSelect(level, puzzleContainer, btnCheck, incrementAttempts, completeCheck);
+        break;
+      case "single-choice":
+        renderSingleChoice(level, puzzleContainer, btnCheck, feedback, incrementAttempts, completeCheck);
+        break;
+      case "text-quiz":
+        renderTextQuiz(level, puzzleContainer, btnCheck, feedback, incrementAttempts, completeCheck);
+        break;
+      case "number-grid":
+        renderNumberGrid(level, puzzleContainer, btnCheck, incrementAttempts, completeCheck);
+        break;
+    }
+
+    btnNext.addEventListener("click", () => {
+      currentLevelIndex++;
+      renderCurrentLevel();
+    });
+  }
+
+  function renderChallengeBlock(challenge, parent) {
+    const box = document.createElement("div");
+    box.className = "challenge-box";
+
+    const title = document.createElement("h3");
+    title.className = "challenge-title";
+    title.textContent = `🚀 ${config.ui.challengeTitle}`;
+    box.appendChild(title);
+
+    const prompt = document.createElement("p");
+    prompt.textContent = challenge.prompt;
+    box.appendChild(prompt);
+
+    const list = document.createElement("div");
+    list.className = "challenge-options";
+    list.setAttribute("role", "radiogroup");
+    list.setAttribute("aria-label", config.ui.challengeTitle);
+
+    let selectedId = null;
+    let locked = false;
+
+    const radioEls = [];
+    challenge.options.forEach((opt, idx) => {
+      const btn = document.createElement("div");
+      btn.className = "option-card option-card-compact";
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", "false");
+      btn.setAttribute("tabindex", idx === 0 ? "0" : "-1");
+
+      const lbl = document.createElement("div");
+      lbl.className = "option-title";
+      lbl.textContent = opt.label;
+      btn.appendChild(lbl);
+
+      const select = () => {
+        if (locked) return;
+        selectedId = opt.id;
+        radioEls.forEach((c, cIdx) => {
+          c.classList.remove("selected");
+          c.setAttribute("aria-checked", "false");
+          c.setAttribute("tabindex", cIdx === idx ? "0" : "-1");
+        });
+        btn.classList.add("selected");
+        btn.setAttribute("aria-checked", "true");
+      };
+
+      btn.addEventListener("click", select);
+      btn.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          select();
+        } else if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+          e.preventDefault();
+          const next = radioEls[(idx + 1) % radioEls.length];
+          if (next) { next.focus(); next.click(); }
+        } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const prev = radioEls[(idx - 1 + radioEls.length) % radioEls.length];
+          if (prev) { prev.focus(); prev.click(); }
+        }
+      });
+      radioEls.push(btn);
+      list.appendChild(btn);
+    });
+
+    box.appendChild(list);
+    parent.appendChild(box);
+
+    return {
+      getSelected: () => selectedId,
+      lock: () => { locked = true; }
+    };
+  }
+
+  function renderMultiSelect(level, container, btnCheck, incrementAttempts, completeCheck) {
+    const grid = document.createElement("div");
+    grid.className = "grid grid-4";
+    const selected = new Set();
+
+    level.options.forEach(opt => {
+      const div = document.createElement("div");
+      div.className = "option-card";
+      div.setAttribute("role", "checkbox");
+      div.setAttribute("aria-checked", "false");
+      div.setAttribute("tabindex", "0");
+
+      const title = document.createElement("div");
+      title.className = "option-title";
+      title.textContent = opt.label;
+      div.appendChild(title);
+
+      const toggle = () => {
+        if (btnCheck.disabled) return;
+        if (selected.has(opt.id)) {
+          selected.delete(opt.id);
+          div.classList.remove("selected");
+          div.setAttribute("aria-checked", "false");
+        } else {
+          selected.add(opt.id);
+          div.classList.add("selected");
+          div.setAttribute("aria-checked", "true");
+        }
+      };
+
+      div.addEventListener("click", toggle);
+      div.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggle();
+        }
+      });
+      grid.appendChild(div);
+    });
+
+    container.appendChild(grid);
+
+    btnCheck.addEventListener("click", async () => {
+      incrementAttempts();
+      const canonical = [...selected].sort().join("|");
+      const result = await verifyLevelAnswer(level, canonical);
+      await completeCheck(result);
+    });
+  }
+
+  function renderSingleChoice(level, container, btnCheck, feedback, incrementAttempts, completeCheck) {
+    const grid = document.createElement("div");
+    grid.className = "grid grid-4";
+    grid.setAttribute("role", "radiogroup");
+    let selectedId = null;
+
+    const radioEls = [];
+    level.options.forEach((opt, idx) => {
+      const div = document.createElement("div");
+      div.className = "option-card";
+      div.setAttribute("role", "radio");
+      div.setAttribute("aria-checked", "false");
+      div.setAttribute("tabindex", idx === 0 ? "0" : "-1");
+
+      const title = document.createElement("div");
+      title.className = "option-title";
+      title.textContent = opt.label;
+      div.appendChild(title);
+
+      const select = () => {
+        if (btnCheck.disabled) return;
+        selectedId = opt.id;
+        radioEls.forEach((c, cIdx) => {
+          c.classList.remove("selected");
+          c.setAttribute("aria-checked", "false");
+          c.setAttribute("tabindex", cIdx === idx ? "0" : "-1");
+        });
+        div.classList.add("selected");
+        div.setAttribute("aria-checked", "true");
+      };
+
+      div.addEventListener("click", select);
+      div.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          select();
+        } else if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+          e.preventDefault();
+          const next = radioEls[(idx + 1) % radioEls.length];
+          if (next) { next.focus(); next.click(); }
+        } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const prev = radioEls[(idx - 1 + radioEls.length) % radioEls.length];
+          if (prev) { prev.focus(); prev.click(); }
+        }
+      });
+      radioEls.push(div);
+      grid.appendChild(div);
+    });
+
+    container.appendChild(grid);
+
+    btnCheck.addEventListener("click", async () => {
+      if (!selectedId) {
+        feedback.textContent = config.ui.selectOptionError;
+        feedback.className = "feedback error";
+        return;
+      }
+      incrementAttempts();
+      const result = await verifyLevelAnswer(level, selectedId);
+      await completeCheck(result);
+    });
+  }
+
+  function renderTextQuiz(level, container, btnCheck, feedback, incrementAttempts, completeCheck) {
+    const wrapper = document.createElement("div");
+
+    (level.questionParts || []).forEach(segments => {
+      const p = document.createElement("p");
+      segments.forEach(seg => {
+        if (seg.strong !== undefined) {
+          const strong = document.createElement("strong");
+          strong.textContent = seg.strong;
+          p.appendChild(strong);
+        } else if (seg.text !== undefined) {
+          p.appendChild(document.createTextNode(seg.text));
+        }
+      });
+      wrapper.appendChild(p);
+    });
+
+    const inputs = document.createElement("div");
+    inputs.className = "quiz-inputs";
+    const inputMap = {};
+
+    (level.fields || []).forEach((field, idx) => {
+      const fieldWrap = document.createElement("div");
+      fieldWrap.className = "quiz-field";
+
+      const inputId = `quiz-input-${level.id}-${idx}`;
+      const label = document.createElement("label");
+      label.className = "quiz-label";
+      label.setAttribute("for", inputId);
+      label.textContent = field.label;
+
+      const input = document.createElement("input");
+      input.id = inputId;
+      input.type = "text";
+      input.inputMode = "decimal";
+      input.autocomplete = "off";
+      input.placeholder = field.placeholder || "";
+      input.className = "quiz-input";
+
+      fieldWrap.appendChild(label);
+      fieldWrap.appendChild(input);
+      inputs.appendChild(fieldWrap);
+      inputMap[field.key] = input;
+    });
+
+    wrapper.appendChild(inputs);
+    container.appendChild(wrapper);
+
+    btnCheck.addEventListener("click", async () => {
+      const a1 = parseFlexibleNumber(inputMap.q1 ? inputMap.q1.value : "");
+      const a2 = parseFlexibleNumber(inputMap.q2 ? inputMap.q2.value : "");
+
+      if (Number.isNaN(a1) || Number.isNaN(a2)) {
+        feedback.textContent = config.ui.invalidNumbersError;
+        feedback.className = "feedback error";
+        return;
+      }
+
+      incrementAttempts();
+      const canonical = `${Number(a1)}|${Number(a2)}`;
+      const result = await verifyLevelAnswer(level, canonical);
+      await completeCheck(result);
+    });
+  }
+
+  function renderNumberGrid(level, container, btnCheck, incrementAttempts, completeCheck) {
+    const { rows } = level.generateGrid();
+
+    const gridWrap = document.createElement("div");
+    gridWrap.className = "number-grid-wrap";
+
+    const grid = document.createElement("div");
+    grid.className = "number-grid";
+    grid.setAttribute("role", "group");
+    grid.setAttribute("aria-label", config.ui.gridAriaLabel);
+
+    const cols = rows[0] ? rows[0].length : 10;
+    const cells = [];
+    rows.forEach((row, rIdx) => {
+      row.forEach((val, cIdx) => {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "number-cell";
+        cell.textContent = String(val);
+        cell.setAttribute("aria-pressed", "false");
+        cell.setAttribute(
+          "aria-label",
+          formatTemplate(config.ui.cellAriaTemplate, { row: rIdx + 1, col: cIdx + 1, val })
+        );
+
+        cell.addEventListener("click", () => {
+          if (btnCheck.disabled) return;
+          const isMarked = cell.classList.toggle("marked");
+          cell.setAttribute("aria-pressed", isMarked ? "true" : "false");
+        });
+
+        cell.addEventListener("keydown", e => {
+          let targetIdx = -1;
+          const flatIdx = rIdx * cols + cIdx;
+          if (e.key === "ArrowRight") targetIdx = flatIdx + 1;
+          else if (e.key === "ArrowLeft") targetIdx = flatIdx - 1;
+          else if (e.key === "ArrowDown") targetIdx = flatIdx + cols;
+          else if (e.key === "ArrowUp") targetIdx = flatIdx - cols;
+          if (targetIdx >= 0 && targetIdx < cells.length) {
+            e.preventDefault();
+            cells[targetIdx].cell.focus();
+          }
+        });
+
+        grid.appendChild(cell);
+        cells.push({ coord: `${rIdx},${cIdx}`, val, cell });
+      });
+    });
+
+    gridWrap.appendChild(grid);
+    container.appendChild(gridWrap);
+
+    if (config.ui.gridScrollHint) {
+      const scrollHint = document.createElement("p");
+      scrollHint.className = "grid-scroll-hint";
+      scrollHint.textContent = config.ui.gridScrollHint;
+      container.appendChild(scrollHint);
+    }
+
+    btnCheck.addEventListener("click", async () => {
+      incrementAttempts();
+      const markedCoords = cells
+        .filter(({ cell }) => cell.classList.contains("marked"))
+        .map(({ coord }) => coord)
+        .sort()
+        .join("|");
+
+      const result = await verifyLevelAnswer(level, markedCoords);
+      if (result.ok) {
+        await completeCheck(result);
+      } else {
+        const wrongMarkedCount = cells.filter(
+          ({ val, cell }) => val !== 2 && cell.classList.contains("marked")
+        ).length;
+        const missingTwosCount = cells.filter(
+          ({ val, cell }) => val === 2 && !cell.classList.contains("marked")
+        ).length;
+        const msg = formatTemplate(config.ui.gridWrongTemplate, {
+          wrong: wrongMarkedCount,
+          missing: missingTwosCount
+        });
+        await completeCheck(result, msg);
+      }
+    });
+  }
+
+  function handleResult(ok, unlockedCode, level, feedback, explanationEl, codeInfo, btnCheck, btnNext, challengeState) {
+    if (!feedback || !codeInfo || !btnCheck || !btnNext || !config) return;
+
+    if (ok && unlockedCode) {
+      unlockedCodes.set(level.id, unlockedCode);
+      feedback.textContent = config.ui.successMsg;
+      feedback.className = "feedback ok";
+
+      if (explanationEl && level.explanation) {
+        explanationEl.textContent = level.explanation;
+        explanationEl.classList.remove("hidden");
+      }
+
+      codeInfo.textContent = "";
+      codeInfo.appendChild(document.createTextNode(config.ui.codePrefix));
+      const pill = document.createElement("span");
+      pill.className = "pill";
+      pill.textContent = unlockedCode;
+      codeInfo.appendChild(pill);
+
+      btnCheck.disabled = true;
+      if (challengeState) challengeState.lock();
+      btnNext.classList.remove("hidden");
+    }
+  }
+
+  function showOutro() {
+    stopTimer();
+    clearSavedProgress();
+
+    const container = getEl("level-container");
+    if (container) container.textContent = "";
+
+    const activeLevels = getActiveLevels();
+    const outro = getEl("outro");
+    const outroText = getEl("outro-text");
+    const outroTime = getEl("outro-time");
+
+    const codeParts = activeLevels.map(l => unlockedCodes.get(l.id) || "?");
+    const allCodes = codeParts.join(" - ");
+    const hasMissingFromResume = codeParts.some(c => c === "?");
+
+    let totalAttempts = 0;
+    activeLevels.forEach(l => {
+      totalAttempts += levelAttempts.get(l.id) || 0;
+    });
+
+    if (outroText && config) {
+      outroText.textContent = "";
+      outroText.appendChild(document.createTextNode(config.ui.outroPinPrefix));
+      const strong = document.createElement("strong");
+      strong.textContent = allCodes;
+      outroText.appendChild(strong);
+      outroText.appendChild(
+        document.createTextNode(
+          hasMissingFromResume ? config.ui.outroPinSuffixResume : config.ui.outroPinSuffixFull
+        )
+      );
+    }
+
+    if (outroTime && config) {
+      outroTime.textContent = formatTemplate(config.ui.outroStatsTemplate, {
+        time: formatDuration(finalElapsedMs),
+        attempts: totalAttempts
+      });
+    }
+
+    if (outro) outro.classList.remove("hidden");
+    updateProgress(activeLevels.length - 1, true);
+  }
+
+  function bindControls() {
+    const startBtn = getEl("btn-start");
+    const restartBtn = getEl("btn-restart");
+    const resumeBtn = getEl("btn-resume");
+    const resetBannerBtn = getEl("btn-reset-progress");
+    const resetInlineBtn = getEl("btn-reset-inline");
+
+    if (startBtn) startBtn.addEventListener("click", startGame);
+    if (restartBtn) restartBtn.addEventListener("click", restartGame);
+    if (resumeBtn) {
+      resumeBtn.addEventListener("click", () => {
+        const savedIdx = loadSavedLevelIndex();
+        if (savedIdx >= 0 && config && savedIdx < config.levels.length) {
+          resumeGameAt(savedIdx);
+        }
+      });
+    }
+    if (resetBannerBtn) resetBannerBtn.addEventListener("click", resetEverythingToStart);
+    if (resetInlineBtn) resetInlineBtn.addEventListener("click", resetEverythingToStart);
+
+    document.querySelectorAll("[data-diff]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mode = btn.getAttribute("data-diff");
+        if (mode === "support" || mode === "standard" || mode === "challenge") {
+          difficulty = mode;
+          updateModeButtons();
+          if (currentLevelIndex >= 0 && currentLevelIndex < getActiveLevels().length) {
+            renderCurrentLevel();
+          }
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-scope]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const scope = btn.getAttribute("data-scope");
+        const nextBonus = scope === "extended";
+        if (nextBonus !== includeBonus) {
+          includeBonus = nextBonus;
+          updateModeButtons();
+          renderProgressSteps();
+          const active = getActiveLevels();
+          if (currentLevelIndex >= active.length) {
+            currentLevelIndex = active.length - 1;
+          }
+          if (currentLevelIndex >= 0) {
+            renderCurrentLevel();
+          } else {
+            updateProgress(-1);
+          }
+        }
+      });
+    });
+    document.querySelectorAll("[data-font-size]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const size = btn.getAttribute("data-font-size");
+        if (size === "normal" || size === "large" || size === "xlarge") {
+          applyA11yPrefs(size, document.documentElement.classList.contains("high-contrast"));
+        }
+      });
+    });
+
+    const contrastBtn = getEl("btn-high-contrast");
+    if (contrastBtn) {
+      contrastBtn.addEventListener("click", () => {
+        const nextContrast = !document.documentElement.classList.contains("high-contrast");
+        const currentFont = document.documentElement.getAttribute("data-font") || "normal";
+        applyA11yPrefs(currentFont, nextContrast);
+      });
+    }
+  }
+
+  function applyA11yPrefs(fontSize, highContrast) {
+    const validSize = fontSize === "large" || fontSize === "xlarge" ? fontSize : "normal";
+    document.documentElement.setAttribute("data-font", validSize);
+    document.documentElement.classList.toggle("high-contrast", Boolean(highContrast));
+
+    document.querySelectorAll("[data-font-size]").forEach(btn => {
+      const active = btn.getAttribute("data-font-size") === validSize;
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    const contrastBtn = getEl("btn-high-contrast");
+    if (contrastBtn) {
+      contrastBtn.setAttribute("aria-pressed", highContrast ? "true" : "false");
+    }
+
+    try {
+      window.localStorage.setItem(
+        "blackoutLab_a11y",
+        JSON.stringify({ fontSize: validSize, highContrast: Boolean(highContrast) })
+      );
+    } catch (_err) {
+      // Ignorieren
+    }
+  }
+
+  function loadA11yPrefs() {
+    try {
+      const raw = window.localStorage.getItem("blackoutLab_a11y");
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed) {
+        applyA11yPrefs(parsed.fontSize, Boolean(parsed.highContrast));
+      }
+    } catch (_err) {
+      // Ignorieren
+    }
+  }
+
+  function init(cfg) {
+    config = cfg;
+    document.addEventListener("DOMContentLoaded", () => {
+      loadA11yPrefs();
+      refreshCryptoFallbackNotice();
+      renderProgressSteps();
+      updateModeButtons();
+      showResumeBannerIfAvailable();
+      bindControls();
+      updateProgress(-1);
+    });
+  }
+
+  global.BlackoutEngine = { init };
+})(typeof window !== "undefined" ? window : globalThis);

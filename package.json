@@ -1,0 +1,14 @@
+{
+  "name": "blackout-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Blackout Lab - collaborative browser escape game about the energy transition",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node -e \"console.log('Static site ready (no build required)')\"",
+    "lint": "node --check server.js && node --check js/crypto-utils.js && node --check js/levels-de.js && node --check js/levels-en.js && node --check js/engine.js && node --check js/game.js && node --check js/game-en.js && node --check tools/hash.js"
+  },
+  "dependencies": {}
+}
